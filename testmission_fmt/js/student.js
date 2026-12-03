@@ -255,7 +255,7 @@ window.TMStudent = (function () {
 
     const listEl = document.getElementById('examRoutineList');
     if (visible.length === 0) {
-      listEl.innerHTML = `<div class="card exam-locked-card"><h3>কোনো পরীক্ষা পাওয়া যায়নি</h3><p>পরবর্তী নোটিসের জন্য অপেক্ষা করুন।</p></div>`;
+      listEl.innerHTML = `<div class="card exam-locked-card"><h3>Exam not found!</h3><p>পরবর্তী নোটিসের জন্য অপেক্ষা করুন।</p></div>`;
       return;
     }
 
@@ -523,12 +523,12 @@ window.TMStudent = (function () {
     const titleEl = document.getElementById('timeWarningTitle');
     const msgEl = document.getElementById('timeWarningMessage');
 
-    badgeEl.textContent = 'PRE-EXAM REMINDER • 15 MIN LEFT';
+    badgeEl.textContent = 'পরীক্ষা শুরু হতে আর মাত্র ১৫ মিনিট সময় বাকি আছে';
     titleEl.textContent = 'OMR পূরণ শুরু করুন!';
     const rollInfo = currentUser && currentUser.roll ? `রোল নং: ${currentUser.roll}` : '';
     const serialInfo = currentUser && currentUser.serial ? `সিরিয়াল নং: ${currentUser.serial}` : '';
     const idSummary = [rollInfo, serialInfo].filter(Boolean).join(', ');
-    msgEl.textContent = `${test.code} (${test.title}) শুরু হতে আর ১৫ মিনিট বাকি! নির্ধারিত স্থানে বসে ${idSummary ? `আপনার (${idSummary}) অনুযায়ী ` : ''}OMR শিটের প্রাথমিক তথ্য নির্ভুলভাবে পূরণ শুরু করুন।`;
+    msgEl.textContent = `${test.code} (${test.title}) শুরু হতে আর মাত্র ১৫ মিনিট বাকি! নির্ধারিত স্থানে বসে ${idSummary ? `আপনার (${idSummary}) অনুযায়ী ` : ''}OMR শিটের তথ্য পূরণ শুরু করুন।`;
 
     document.getElementById('timeWarningModal').classList.remove('hidden');
     playSubtleAlertBeep();
@@ -558,26 +558,26 @@ window.TMStudent = (function () {
     if (part === 'mcq') {
       if (minutesLeft === 5) {
         badgeEl.textContent = 'FINAL WARNING • MCQ 5 MIN LEFT';
-        titleEl.textContent = 'MCQ-এর আর মাত্র ৫ মিনিট বাকি!';
-        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন। নির্ধারিত সময় শেষ হলে আর MCQ উত্তরপত্র জমা নেওয়া হবে না।';
+        titleEl.textContent = 'MCQ অংশ সাবমিশনের আর মাত্র ৫ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন। নির্ধারিত সময় শেষ হলে আর সাবমিট করা যাবে না।';
       } else {
         badgeEl.textContent = `MCQ WARNING • ${minutesLeft} MIN LEFT`;
         titleEl.textContent = `MCQ অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
-        msgEl.textContent = `আপনার MCQ উত্তরপত্র সাবমিট করার জন্য আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। সময়মতো OMR পূরণ ও আপলোডের প্রস্তুতি নিন।`;
+        msgEl.textContent = `আপনার MCQ উত্তরপত্র সাবমিট করার জন্য আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। নির্ধারিত সময়ের মধ্যেই OMR পূরণ করে সাবমিশনের জন্য প্রস্তুত থাকুন। নির্ধারিত সময় শেষ হলে আর সাবমিট করা যাবে না।`;
       }
     } else {
       if (minutesLeft === 10) {
         badgeEl.textContent = 'FINAL WARNING • WRITTEN 10 MIN LEFT';
-        titleEl.textContent = 'Written-এর আর মাত্র ১০ মিনিট বাকি!';
-        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন। সব পাতা ধারাবাহিকতা ঠিক রেখে একটিমাত্র Single PDF তৈরি করে সাবমিট করুন।';
+        titleEl.textContent = 'Written অংশ সাবমিশনের আর মাত্র ১০ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন। OMR শিট সহ সকল পৃষ্ঠার ধারাবাহিকতা ঠিক রেখে সোজা ও স্পষ্টভাবে সিঙ্গেল PDF আকারে সাবমিট করুন। নির্ধারিত সময় শেষ হলে আর সাবমিট করা যাবে না।';
       } else if (minutesLeft === 5) {
         badgeEl.textContent = 'URGENT • WRITTEN 5 MIN LEFT';
-        titleEl.textContent = 'আর মাত্র ৫ মিনিট বাকি!';
-        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন এবং দ্রুত Written Single PDF সাবমিট সম্পন্ন করুন।';
+        titleEl.textContent = 'Written অংশ সাবমিশনের আর মাত্র ৫ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন। OMR শিট সহ সকল পৃষ্ঠার ধারাবাহিকতা ঠিক রেখে সোজা ও স্পষ্টভাবে সিঙ্গেল PDF আকারে সাবমিট করুন। সময় শেষ ';
       } else {
         badgeEl.textContent = `WRITTEN WARNING • ${minutesLeft} MIN LEFT`;
         titleEl.textContent = `Written অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
-        msgEl.textContent = `পরীক্ষা শেষ হতে আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। লেখা গুছিয়ে সময়মতো Single PDF আপলোড নিশ্চিত করুন।`;
+        msgEl.textContent = `পরীক্ষা শেষ হতে আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। সময়মতো সাবমিশন নিশ্চিত করুন। নির্ধারিত সময় শেষ হলে আর সাবমিট করা যাবে না।`;
       }
     }
 
@@ -653,10 +653,10 @@ window.TMStudent = (function () {
     if (lastRenderedSignature && lastRenderedSignature !== sig) {
       const prevPhase = lastRenderedSignature.split('|')[0];
       if (prevPhase === 'upcoming' && state.phase !== 'upcoming') {
-        U.showToast('পরীক্ষা শুরু হয়েছে! নিয়মাবলিতে সম্মত হয়ে প্রশ্নপত্র ওপেন করুন।', 'success');
+        U.showToast('পরীক্ষা শুরু হয়েছে! নিয়মাবলিতে সম্মত হয়ে প্রশ্নপত্র দেখুন।', 'success');
         syncFreshExamData();
       } else if (prevPhase !== 'ended' && state.phase === 'ended') {
-        U.showToast('পরীক্ষার সময় শেষ হয়েছে! এখন নমুনা উত্তরপত্র দেখতে পারবেন।');
+        U.showToast('পরীক্ষার সময় শেষ হয়েছে! নমুনা উত্তরপত্র দেখুন।');
         viewingQuestionAfterComplete = false;
         showingSolutionViewer = false;
         syncFreshExamData();
@@ -720,13 +720,13 @@ window.TMStudent = (function () {
         mcqBox.classList.add('timer-danger');
         if (state.mcqRemainingMs <= 5 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
-          alertBox.textContent = 'MCQ-এর ৫ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
+          alertBox.textContent = 'MCQ সাবমিশনের ৫ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন।';
         }
       } else {
         mcqBox.classList.add('hidden');
         if (state.totalExamRemainingMs <= 10 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
-          alertBox.textContent = 'Written-এর ১০ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
+          alertBox.textContent = 'Written সাবমিশনের ১০ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন।';
         }
       }
       return;
@@ -755,8 +755,8 @@ window.TMStudent = (function () {
       ? 'পরীক্ষার নির্ধারিত সময় শেষ হয়েছে'
       : 'আপনার উত্তরপত্র সফলভাবে সাবমিট হয়েছে!';
     const heroDesc = isTimeEndedWithoutSubmit
-      ? `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার সময় শেষ হয়ে যাওয়ায় উত্তরপত্র সাবমিশন বন্ধ হয়েছে। নিচের বাটন থেকে নমুনা উত্তরপত্র দেখতে পারবেন।`
-      : `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার MCQ ও Written উভয় উত্তরপত্র অটো-রিনেইম হয়ে Google Drive-এ সংরক্ষিত হয়েছে।`;
+      ? `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার সময় শেষ হয়ে যাওয়ায় উত্তরপত্র সাবমিশন বন্ধ হয়েছে।`
+      : `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> MCQ ও Written উত্তরপত্র সাবমিট হয়েছে।`;
 
     container.innerHTML = `
       <div class="completed-page-wrap">
@@ -772,7 +772,7 @@ window.TMStudent = (function () {
             </div>
             <div class="header-btn-group">
               ${hasQuestionPdf ? `<button type="button" class="btn btn-outline btn-sm" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন</button>` : ''}
-              <button type="button" class="btn btn-primary btn-sm" id="backToHomeFromDoneBtn">← পরীক্ষাসমূহের তালিকায় ফিরুন</button>
+              <button type="button" class="btn btn-primary btn-sm" id="backToHomeFromDoneBtn">← BACK</button>
             </div>
           </div>
 
@@ -800,16 +800,16 @@ window.TMStudent = (function () {
         <div class="solution-section-card">
           <div class="solution-header">
             <div>
-              <h4>নমুনা উত্তরপত্র (Sample Answer Sheet)</h4>
-              <p class="muted" style="font-size:0.86rem;">আপনার উত্তর যাচাই করার জন্য এই মডেল টেস্টের নমুনা উত্তরপত্র নিচের বাটন থেকে দেখতে পারবেন</p>
+              <h4>নমুনা উত্তরপত্র</h4>
+              <p class="muted" style="font-size:0.86rem;">সংশ্লিষ্ট মডেল টেস্টের নমুনা উত্তর দেখুন</p>
             </div>
             <div class="header-btn-group">
               ${solutionPreview ? `
                 <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-solution-highlight'}" id="toggleSolutionPdfBtn">
-                  ${showingSolutionViewer ? 'নমুনা উত্তরপত্র লুকান' : '📄 নমুনা উত্তরপত্র দেখুন'}
+                  ${showingSolutionViewer ? 'Hide Answer Sheet' : '📄 Show Answer Sheet'}
                 </button>
-                ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
-                ${showingSolutionViewer ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুলস্ক্রিন</button>` : ''}
+                ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে ওপেন করুন ↗</a>` : ''}
+                ${showingSolutionViewer ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">Full Screen</button>` : ''}
               ` : '<span class="badge badge-subtle">এখনো যুক্ত হয়নি</span>'}
             </div>
           </div>
@@ -817,8 +817,8 @@ window.TMStudent = (function () {
           ${solutionPreview
             ? (showingSolutionViewer
               ? renderPdfContainerHtml(solutionPreview, '')
-              : `<div class="info-note">উপরের <strong>"নমুনা উত্তরপত্র দেখুন"</strong> বাটনে ক্লিক করলে Google Drive থেকে নমুনা উত্তরপত্রের PDF এখানে লোড হবে।</div>`)
-            : `<div class="info-note">এই মডেল টেস্টের নমুনা উত্তরপত্রের Drive লিংক এখনো যুক্ত করা হয়নি। এডমিন যুক্ত করলেই এখান থেকে দেখতে পারবেন।</div>`}
+              : `<div class="info-note">উপরের <strong>"নমুনা উত্তরপত্র দেখুন"</strong> বাটনে ক্লিক করলে উত্তরপত্র এখানে শো করবে।</div>`)
+            : `<div class="info-note">এই মডেল টেস্টের নমুনা উত্তরপত্র এখনো যুক্ত করা হয়নি।</div>`}
         </div>
       </div>
     `;
@@ -877,7 +877,7 @@ window.TMStudent = (function () {
           <h3>${U.escapeHtml(test.title)}</h3>
           <p>${U.escapeHtml(U.formatShortDateDDMMYY(test.examDate))} (${U.escapeHtml(U.formatWeekdayShort(test.examDate))}) • ${U.escapeHtml(U.formatTimeEn(state.startMs))} – ${U.escapeHtml(U.formatTimeEn(state.examEndMs))}</p>
           <div id="upcomingBigCountdown" class="big-countdown">${U.formatFullLiveCountdown(state.untilStartMs)}</div>
-          <p class="muted">10:50 AM-এ আসন গ্রহণ এবং 10:55 AM-এ OMR শিটে আপনার রোল নং (<strong>${U.escapeHtml(currentUser.roll || '—')}</strong>) ও সিরিয়াল নং (<strong>${U.escapeHtml(currentUser.serial || '—')}</strong>) পূরণ করে রাখুন। নির্ধারিত সময় হলেই নিয়মাবলিতে সম্মতি দিয়ে প্রশ্নপত্রে প্রবেশ করতে পারবেন।</p>
+          <p class="muted">নির্দিষ্ট সময়ে আসন গ্রহণ এবং OMR শিটে আপনার রোল নং (<strong>${U.escapeHtml(currentUser.roll || '—')}</strong>) ও সিরিয়াল নং (<strong>${U.escapeHtml(currentUser.serial || '—')}</strong>) এবং অন্যান্য তথ্য পূরণ শুরু করুন। নির্ধারিত সময়ে প্রশ্নপত্র ওপেন করতে পারবেন।</p>
         </div>
       `;
       return;
@@ -888,8 +888,8 @@ window.TMStudent = (function () {
       workspace.innerHTML = `
         <div class="card exam-locked-card">
           <span class="badge badge-danger mb-12">LIVE NOW</span>
-          <h3>প্রশ্নপত্রে প্রবেশ করতে নিয়মাবলিতে সম্মতি দিন</h3>
-          <p>পরীক্ষার নিয়মাবলি পড়ে সম্মতি প্রদান করলেই প্রশ্নপত্র এবং উত্তরপত্র সাবমিশন অপশন উন্মুক্ত হবে।</p>
+          <h3>প্রশ্নপত্র দেখতে নিয়মাবলিতে সম্মতি দিন</h3>
+          <p>নিয়মাবলিতে সম্মতি প্রদান করলেই প্রশ্নপত্র এবং সাবমিশন অপশন ওপেন হবে।</p>
           <button type="button" class="btn btn-live" id="openConsentNowBtn">নিয়মাবলি দেখুন ও সম্মতি দিন →</button>
         </div>
       `;
@@ -933,13 +933,13 @@ window.TMStudent = (function () {
         </div>
       </div>
 
-      ${renderPdfContainerHtml(previewUrl, 'এই মডেল টেস্টের প্রশ্নপত্রের Google Drive PDF লিংক এখনো যুক্ত করা হয়নি।')}
+      ${renderPdfContainerHtml(previewUrl, 'এই মডেল টেস্টের প্রশ্নপত্র এখনো যুক্ত করা হয়নি।')}
 
       <!-- Prominent Sequential Submission Section -->
       <section class="submission-stack" aria-label="উত্তরপত্র সাবমিশন">
         <div class="submission-section-heading">
           <h3>উত্তরপত্র সাবমিশন</h3>
-          <span class="muted">প্রতিটি অংশ কেবল একবারই সাবমিট করা যাবে • ফাইল অটো রিনেইম হয়ে Drive-এ সেভ হবে</span>
+          <span class="muted">সতর্কতা: কেবল একবারই সাবমিট করা যাবে। তাই চূড়ান্ত নিশ্চিত হয়ে সাবমিট করুন।</span>
         </div>
 
         <!-- STEP 1: MCQ SUBMISSION -->
@@ -967,7 +967,7 @@ window.TMStudent = (function () {
           ${mcqSub ? `
             <div class="upload-receipt">
               <div>
-                <strong>✓ MCQ উত্তরপত্র সাবমিট সম্পন্ন (একবার সাবমিট হয়ে গেছে — পুনরায় আপলোড বন্ধ)</strong>
+                <strong>✓ MCQ উত্তরপত্র সাবমিট সম্পন্ন!</strong>
                 <div class="upload-receipt-meta">ফাইল: <code>${U.escapeHtml(mcqSub.fileName)}</code> • সময়: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))}</div>
               </div>
               ${mcqSub.fileUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(mcqSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}
@@ -976,14 +976,14 @@ window.TMStudent = (function () {
             <label class="upload-dropzone" id="mcqDropzone" for="mcqFileInput">
               <input type="file" id="mcqFileInput" accept=".pdf,application/pdf,image/jpeg,image/png" />
               <div class="upload-icon-circle" id="mcqDropIcon">${UPLOAD_ICON_SVG}</div>
-              <div class="upload-dropzone-cta" id="mcqDropCta">এখানে ক্লিক করে MCQ উত্তরপত্র (PDF / ছবি) সিলেক্ট করুন</div>
-              <div class="upload-dropzone-sub" id="mcqDropSub">আপলোডের সময় ফাইলটি অটো রিনেইম হয়ে Drive-এ সেভ হবে • সর্বোচ্চ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB</div>
+              <div class="upload-dropzone-cta" id="mcqDropCta">এখানে ক্লিক করে MCQ উত্তরপত্র সিলেক্ট করুন</div>
+              <div class="upload-dropzone-sub" id="mcqDropSub">নির্ধারিত ফরম্যাট অনুযায়ী ফাইল সিলেক্ট করুন • সর্বোচ্চ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB</div>
             </label>
             <div class="upload-action-footer">
               <span class="muted">Auto-rename: <code>${U.escapeHtml(autoMcqName)}</code></span>
               <button type="button" class="btn btn-live btn-submit-lg" id="uploadMcqBtn">MCQ উত্তরপত্র সাবমিট করুন</button>
             </div>
-          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))}-এর পর আর MCQ উত্তরপত্র জমা নেওয়া হয় না।</div>`)}
+          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))}-এর পর আর MCQ উত্তরপত্র সাবমিট করা যাবে না।</div>`)}
         </div>
 
         <!-- STEP 2: WRITTEN SUBMISSION (Directly underneath Step 1 — LOCKED until MCQ succeeds!) -->
@@ -992,12 +992,12 @@ window.TMStudent = (function () {
             <div class="submit-step-title-row">
               <span class="step-num-pill">${writtenSub ? '✓' : '২'}</span>
               <div>
-                <h4>Written উত্তরপত্র (Single PDF) সাবমিশন</h4>
+                <h4>Written উত্তরপত্র সাবমিশন</h4>
                 <p class="submit-step-desc">Deadline: ${U.escapeHtml(U.formatTimeEn(state.examEndMs))} • Folder: <code>${U.escapeHtml(test.code)} / Written</code></p>
               </div>
             </div>
             <span class="badge ${writtenSub ? 'badge-live' : (writtenUnlocked ? (canUploadWritten ? 'badge-accent' : 'badge-danger') : 'badge-subtle')}">
-              ${writtenSub ? 'Submitted • Locked ✓' : (writtenUnlocked ? (canUploadWritten ? 'Unlocked (Once Only)' : 'Closed') : 'Locked')}
+              ${writtenSub ? 'Submitted ✓' : (writtenUnlocked ? (canUploadWritten ? 'Unlocked' : 'Closed') : 'Locked')}
             </span>
           </div>
 
@@ -1005,14 +1005,14 @@ window.TMStudent = (function () {
             <div class="locked-upload-banner">
               <div class="lock-icon-box">${LOCK_ICON_SVG}</div>
               <div>
-                <strong>Written সাবমিশন অপশনটি বর্তমানে লক করা আছে</strong>
-                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ ১ থেকে MCQ উত্তরপত্র সাবমিট করলে অথবা MCQ-এর নির্ধারিত সময় শেষ হলেই এখানে Written Single PDF সাবমিট করার অপশন আনলক হয়ে যাবে।</div>
+                <strong>Written সাবমিশন লকড!</strong>
+                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ থেকে MCQ উত্তরপত্র সাবমিট করলে অথবা MCQ-এর নির্ধারিত সময় শেষ হলে Written সাবমিট করার অপশন আনলক হবে।</div>
               </div>
             </div>
           ` : (writtenSub ? `
             <div class="upload-receipt">
               <div>
-                <strong>✓ Written PDF সাবমিট সম্পন্ন (একবার সাবমিট হয়ে গেছে — পুনরায় আপলোড বন্ধ)</strong>
+                <strong>✓ Written সাবমিট সম্পন্ন!</strong>
                 <div class="upload-receipt-meta">ফাইল: <code>${U.escapeHtml(writtenSub.fileName)}</code> • সময়: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))}</div>
               </div>
               ${writtenSub.fileUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}
@@ -1025,14 +1025,14 @@ window.TMStudent = (function () {
             <label class="upload-dropzone" id="writtenDropzone" for="writtenFileInput">
               <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />
               <div class="upload-icon-circle" id="writtenDropIcon">${UPLOAD_ICON_SVG}</div>
-              <div class="upload-dropzone-cta" id="writtenDropCta">এখানে ক্লিক করে Written Single PDF সিলেক্ট করুন</div>
-              <div class="upload-dropzone-sub" id="writtenDropSub">সব পাতা ধারাবাহিকভাবে সাজিয়ে একটিমাত্র .pdf দিন • অটো রিনেইম হয়ে Drive-এ সেভ হবে</div>
+              <div class="upload-dropzone-cta" id="writtenDropCta">এখানে ক্লিক করে Written ফাইল সিলেক্ট করুন</div>
+              <div class="upload-dropzone-sub" id="writtenDropSub">সব পাতা ধারাবাহিকভাবে সাজানো সিঙ্গেল pdf ফাইল দিন • সতর্কতা: কেবল একবারই সাবমিট করা যাবে। তাই চূড়ান্ত নিশ্চিত হয়ে সাবমিট করুন।</div>
             </label>
             <div class="upload-action-footer">
               <span class="muted">Auto-rename: <code>${U.escapeHtml(autoWrittenName)}</code></span>
-              <button type="button" class="btn btn-live btn-submit-lg" id="uploadWrittenBtn">Written PDF সাবমিট করুন</button>
+              <button type="button" class="btn btn-live btn-submit-lg" id="uploadWrittenBtn">Written সাবমিট করুন</button>
             </div>
-          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.examEndMs))}-এর পর আর Written খাতা গ্রহণ করা হয় না।</div>`))}
+          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.examEndMs))}-এর পর আর Written খাতা সাবমিট করা যাবে না।</div>`))}
         </div>
       </section>
     `;
@@ -1106,18 +1106,18 @@ window.TMStudent = (function () {
     }
 
     if (part === 'written' && !/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      U.showToast('Written অংশের জন্য একটিমাত্র Single PDF (.pdf) ফাইল আপলোড করুন।', 'error');
+      U.showToast('Written অংশের জন্য একটিমাত্র PDF ফাইল আপলোড করুন।', 'error');
       return;
     }
 
-    const partLabel = part === 'mcq' ? 'MCQ উত্তরপত্র' : 'Written Single PDF';
+    const partLabel = part === 'mcq' ? 'MCQ উত্তরপত্র' : 'Written উত্তরপত্র';
     if (!window.confirm(`আপনি কি নিশ্চিতভাবে "${file.name}" ফাইলটি ${partLabel} হিসেবে সাবমিট করতে চান? একবার সাবমিট হয়ে গেলে আর পরিবর্তন করা যাবে না।`)) {
       return;
     }
 
     const originalText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'আপলোড ও রিনেইম হচ্ছে...';
+    btn.textContent = 'আপলোড হচ্ছে...';
 
     try {
       const base64Data = await U.fileToBase64(file);
@@ -1139,12 +1139,12 @@ window.TMStudent = (function () {
       const freshTest = allTests.find((t) => t.id === test.id) || test;
 
       if (part === 'mcq') {
-        U.showToast('MCQ উত্তরপত্র অটো রিনেইম হয়ে MCQ ফোল্ডারে সেভ হয়েছে! নিচে Written সাবমিশন আনলক হয়েছে।', 'success');
+        U.showToast('MCQ উত্তরপত্র সাবমিট হয়েছে!', 'success');
       } else {
         // Written submitted -> Navigate directly to Submission Success & Sample Answer Page!
         viewingQuestionAfterComplete = false;
         showingSolutionViewer = false;
-        U.showToast('Written PDF সফলভাবে সাবমিট হয়েছে!', 'success');
+        U.showToast('Written উত্তরপত্র সফলভাবে সাবমিট হয়েছে!', 'success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
