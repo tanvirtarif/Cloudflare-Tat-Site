@@ -135,10 +135,11 @@ window.TMApi = (function () {
       .map((t) => {
         if (t.category === 'milestone') return { ...t, questionDriveUrl: '', solutionDriveUrl: '' };
         const st = U.getTestState(t, now);
-        const isArchive = st.phase === 'ended' && t.keepViewableAfter;
-        const canSeePdf = (st.phase !== 'upcoming' && st.phase !== 'ended') || isArchive;
+        const isEnded = st.phase === 'ended';
+        const isArchive = isEnded && t.keepViewableAfter;
+        const canSeePdf = (st.phase !== 'upcoming' && !isEnded) || isArchive;
         const hasWrittenSub = Boolean(subs[t.id] && subs[t.id].written);
-        const canSeeSolution = hasWrittenSub || isArchive;
+        const canSeeSolution = hasWrittenSub || isEnded;
         return {
           ...t,
           questionDriveUrl: canSeePdf ? (t.questionDriveUrl || t.mcqDriveUrl || '') : '',

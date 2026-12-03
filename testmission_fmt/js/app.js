@@ -180,10 +180,10 @@
   function applyBrandSettings(settings) {
     const rawSub = (settings && settings.subtitle) || 'ProjectConsistency × Finishers byTanvirTarif';
     const cleanCredit = rawSub.replace(/^\((.*)\)$/, '$1').trim() || 'ProjectConsistency × Finishers byTanvirTarif';
-    document.title = 'TestMission — DU B Final Model Test Portal';
-    document.getElementById('loginCourseTitle').textContent = 'TestMission';
+    document.title = 'Test Mission — DU B Final Model Test Portal';
+    document.getElementById('loginCourseTitle').textContent = 'Test Mission';
     document.getElementById('loginCourseSubtitle').textContent = cleanCredit;
-    document.getElementById('headerCourseTitle').textContent = 'TestMission';
+    document.getElementById('headerCourseTitle').textContent = 'Test Mission';
     document.getElementById('headerCourseSubtitle').textContent = cleanCredit;
   }
 

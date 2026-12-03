@@ -518,10 +518,11 @@ function readTestsForUser_(user, userSubsMap) {
       return Object.assign({}, t, { questionDriveUrl: '', solutionDriveUrl: '' });
     }
     const times = computeTestTimes_(t);
-    const isArchive = (nowMs >= times.finalEndMs && t.keepViewableAfter);
-    const canSeePdf = (nowMs >= times.startMs && nowMs < times.finalEndMs) || isArchive;
+    const isEnded = nowMs >= times.finalEndMs;
+    const isArchive = (isEnded && t.keepViewableAfter);
+    const canSeePdf = (nowMs >= times.startMs && !isEnded) || isArchive;
     const hasWrittenSub = Boolean(subs[t.id] && subs[t.id].written);
-    const canSeeSolution = hasWrittenSub || isArchive;
+    const canSeeSolution = hasWrittenSub || isEnded;
     return Object.assign({}, t, {
       questionDriveUrl: canSeePdf ? t.questionDriveUrl : '',
       solutionDriveUrl: canSeeSolution ? t.solutionDriveUrl : ''

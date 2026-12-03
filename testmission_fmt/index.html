@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>TestMission DU B Final Model Test</title>
-  <meta name="description" content="TestMission DU B Final Model Test (ProjectConsistency × Finishers byTanvirTarif)" />
+  <title>Test Mission — DU B Final Model Test Portal</title>
+  <meta name="description" content="Test Mission — DU B Final Model Test Portal (ProjectConsistency × Finishers byTanvirTarif)" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
         <div class="brand-header">
           <div class="brand-mark brand-mark-emoji" aria-hidden="true">🎯</div>
           <div class="brand-stack">
-            <h1 id="loginCourseTitle" class="brand-title">TestMission</h1>
+            <h1 id="loginCourseTitle" class="brand-title">Test Mission</h1>
             <p class="brand-portal-sub">DU B Final Model Test Portal</p>
             <p id="loginCourseSubtitle" class="brand-credit">ProjectConsistency × Finishers byTanvirTarif</p>
           </div>
@@ -83,7 +83,7 @@
             <div class="topbar-titles">
               <div class="topbar-title-stack">
                 <div class="topbar-title-line">
-                  <span id="headerCourseTitle" class="topbar-title">TestMission</span>
+                  <span id="headerCourseTitle" class="topbar-title">Test Mission</span>
                   <span id="headerModeBadge" class="badge badge-subtle hidden">Demo</span>
                 </div>
                 <span class="topbar-portal-sub">DU B Final Model Test Portal</span>
@@ -98,14 +98,14 @@
               <span id="userPillName" class="user-pill-name"></span>
               <span id="userPillMeta" class="user-pill-meta"></span>
             </div>
-            <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">লগআউট</button>
+            <button type="button" id="logoutBtn" class="btn btn-logout-red btn-sm">লগআউট</button>
           </div>
         </div>
       </header>
 
       <!-- Student Portal Area -->
       <section id="studentArea" class="hidden">
-        <!-- Student Dashboard: Notice + Highlighted Student Profile + Spotlight + Single-Row Cards + Rules at Bottom -->
+        <!-- Student Dashboard: Notice + Student Profile + Highlighted Rules Button + Spotlight + Single-Row Cards -->
         <main id="studentTestsView" class="container main-content dashboard-narrow">
           <div id="studentNoticeBanner" class="notice-banner hidden"></div>
 
@@ -115,17 +115,8 @@
             <div class="quick-links" id="studentQuickLinks"></div>
           </div>
 
-          <!-- Closest / Live Exam Spotlight -->
-          <div id="nextExamSpotlight" class="hidden"></div>
-
-          <!-- Unified Single-Row Exam Routine List -->
-          <div class="list-header-bar">
-            <h2>পরীক্ষার তালিকা ও সময়সূচি</h2>
-          </div>
-          <div id="examRoutineList" class="routine-rows-list"></div>
-
-          <!-- Highlighted Rules & Guidelines Popup Trigger moved to Bottom of Dashboard -->
-          <button type="button" id="openRulesPopupBtn" class="rules-callout-bar rules-callout-bottom">
+          <!-- Highlighted Rules & Guidelines Popup Trigger right below Student Profile Card -->
+          <button type="button" id="openRulesPopupBtn" class="rules-callout-bar">
             <div class="rules-callout-left">
               <span class="rules-callout-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -143,6 +134,15 @@
             </div>
             <span class="rules-callout-action">নিয়মাবলি দেখুন →</span>
           </button>
+
+          <!-- Closest / Live Exam Spotlight -->
+          <div id="nextExamSpotlight" class="hidden"></div>
+
+          <!-- Unified Single-Row Exam Routine List -->
+          <div class="list-header-bar">
+            <h2>পরীক্ষার তালিকা ও সময়সূচি</h2>
+          </div>
+          <div id="examRoutineList" class="routine-rows-list"></div>
         </main>
 
         <!-- Student Exam Room View (Unified Single PDF + Sequential MCQ -> Written Upload) -->

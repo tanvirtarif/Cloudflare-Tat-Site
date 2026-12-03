@@ -216,20 +216,36 @@ code {
   color: var(--text);
 }
 
-/* High-visibility Back Button inside Exam Room */
+/* High-visibility Blue Back Button inside Exam Room */
 .btn-back-visible {
-  background: var(--accent-tint);
-  color: var(--accent);
-  border: 1.5px solid #b8c9e0;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid #1e40af;
   font-weight: 600;
-  padding: 0 14px;
+  padding: 0 15px;
   min-height: 38px;
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.22);
 }
 
 .btn-back-visible:hover:not(:disabled) {
-  background: var(--accent);
+  background: #1e40af;
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: #1e3a8a;
+}
+
+/* High-visibility Red Logout Button */
+.btn-logout-red {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #b91c1c;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.2);
+}
+
+.btn-logout-red:hover:not(:disabled) {
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #991b1b;
 }
 
 .btn-danger-outline {

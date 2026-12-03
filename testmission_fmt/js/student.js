@@ -205,12 +205,18 @@ window.TMStudent = (function () {
     `;
   }
 
+  function formatMinutesTimer(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const unit = totalSec <= 60 ? 'Minute' : 'Minutes';
+    return `${U.formatExamTimer(ms, true)} ${unit}`;
+  }
+
   function formatRowCountdownText(state) {
     if (state.phase === 'upcoming') {
       return U.formatFullLiveCountdown(state.untilStartMs);
     }
     if (state.phase === 'mcq' || state.phase === 'written') {
-      return `Time Left ${U.formatExamTimer(state.totalExamRemainingMs, true)}`;
+      return `Time Left ${formatMinutesTimer(state.totalExamRemainingMs)}`;
     }
     return 'Ended';
   }
@@ -254,7 +260,6 @@ window.TMStudent = (function () {
       const isLive = !isDuExam && (state.phase === 'mcq' || state.phase === 'written');
       const subs = mySubmissions[test.id] || {};
       const isSubmitted = Boolean(subs.written);
-      const disabledEnded = !isDuExam && state.phase === 'ended' && !test.keepViewableAfter && !isSubmitted;
 
       const dateStr = U.formatShortDateDDMMYY(test.examDate);
       const dayStr = U.formatWeekdayShort(test.examDate);
@@ -279,7 +284,7 @@ window.TMStudent = (function () {
               <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownText(state)}</span>
               ${isDuExam
                 ? '<span class="du-exam-tag">DU Exam</span>'
-                : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}" ${disabledEnded ? 'disabled' : ''}>Enter</button>`}
+                : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}">Enter</button>`}
             </div>
           </div>
         </div>
@@ -308,7 +313,7 @@ window.TMStudent = (function () {
 
     const timerLabel = isLive ? 'Time Left' : 'Starts in';
     const timerVal = isLive
-      ? U.formatExamTimer(st.totalExamRemainingMs, true)
+      ? formatMinutesTimer(st.totalExamRemainingMs)
       : U.formatFullLiveCountdown(st.untilStartMs);
 
     container.classList.remove('hidden');
@@ -370,7 +375,7 @@ window.TMStudent = (function () {
         if (lbl && val) {
           lbl.textContent = isLive ? 'Time Left' : 'Starts in';
           val.textContent = isLive
-            ? U.formatExamTimer(st.totalExamRemainingMs, true)
+            ? formatMinutesTimer(st.totalExamRemainingMs)
             : U.formatFullLiveCountdown(st.untilStartMs);
         }
       }
@@ -400,8 +405,12 @@ window.TMStudent = (function () {
       return;
     }
 
-    if (st.phase === 'ended' && !test.keepViewableAfter && currentUser.role !== 'admin') {
-      U.showToast('এই পরীক্ষার নির্ধারিত সময় শেষ হয়েছে।', 'error');
+    // Once exam time has ended, go straight to the Exam Ended & Sample Answer Sheet view (no rules popup needed)
+    if (st.phase === 'ended' && currentUser.role !== 'admin') {
+      consentedTestId = test.id;
+      viewingQuestionAfterComplete = false;
+      showingSolutionViewer = false;
+      enterExamRoomDirectly(testId);
       return;
     }
 
@@ -625,21 +634,26 @@ window.TMStudent = (function () {
     const mcqCardTimer = document.getElementById('mcqCardLiveTimer');
     if (mcqCardTimer) {
       mcqCardTimer.textContent = state.phase === 'upcoming'
-        ? `${String(state.mcqMin).padStart(2, '0')}:00`
-        : U.formatExamTimer(state.mcqRemainingMs, true);
+        ? `${String(state.mcqMin).padStart(2, '0')}:00 ${state.mcqMin === 1 ? 'Minute' : 'Minutes'}`
+        : formatMinutesTimer(state.mcqRemainingMs);
     }
 
     const writtenCardTimer = document.getElementById('writtenCardLiveTimer');
     if (writtenCardTimer) {
       writtenCardTimer.textContent = state.phase === 'upcoming'
-        ? `${String(state.writtenMin).padStart(2, '0')}:00`
-        : U.formatExamTimer(state.totalExamRemainingMs, true);
+        ? `${String(state.writtenMin).padStart(2, '0')}:00 ${state.writtenMin === 1 ? 'Minute' : 'Minutes'}`
+        : formatMinutesTimer(state.totalExamRemainingMs);
     }
 
     if (lastRenderedSignature && lastRenderedSignature !== sig) {
       const prevPhase = lastRenderedSignature.split('|')[0];
       if (prevPhase === 'upcoming' && state.phase !== 'upcoming') {
         U.showToast('পরীক্ষা শুরু হয়েছে! নিয়মাবলিতে সম্মত হয়ে প্রশ্নপত্র ওপেন করুন।', 'success');
+        syncFreshExamData();
+      } else if (prevPhase !== 'ended' && state.phase === 'ended') {
+        U.showToast('পরীক্ষার সময় শেষ হয়েছে! এখন নমুনা উত্তরপত্র দেখতে পারবেন।');
+        viewingQuestionAfterComplete = false;
+        showingSolutionViewer = false;
         syncFreshExamData();
       }
       renderExamWorkspace(test);
@@ -668,9 +682,7 @@ window.TMStudent = (function () {
       totalVal.textContent = 'Submitted ✓';
       totalBox.classList.add('timer-live');
 
-      mcqLabel.textContent = 'Written Status';
-      mcqVal.textContent = 'Submitted ✓';
-      mcqBox.classList.add('timer-live');
+      mcqBox.classList.add('hidden');
       fill.style.width = '100%';
       fill.classList.add('live');
       return;
@@ -679,8 +691,7 @@ window.TMStudent = (function () {
     if (state.phase === 'upcoming') {
       totalLabel.textContent = 'Starts in';
       totalVal.textContent = U.formatFullLiveCountdown(state.untilStartMs);
-      mcqLabel.textContent = `MCQ (${state.mcqMin}m)`;
-      mcqVal.textContent = `${String(state.mcqMin).padStart(2, '0')}:00`;
+      mcqBox.classList.add('hidden');
       fill.style.width = '0%';
       return;
     }
@@ -690,25 +701,24 @@ window.TMStudent = (function () {
       const pct = Math.min(100, Math.max(0, (elapsedTotal / state.totalExamDurationMs) * 100));
       fill.style.width = `${pct.toFixed(1)}%`;
 
-      // Top box: Main Total Exam Countdown (Red)
+      // Top box: Main Total Exam Countdown with Minute(s) unit (Red)
       totalLabel.textContent = 'Time Left';
-      totalVal.textContent = U.formatExamTimer(state.totalExamRemainingMs, true);
+      totalVal.textContent = formatMinutesTimer(state.totalExamRemainingMs);
       totalBox.classList.add('timer-danger');
       fill.classList.add('danger');
 
-      // Directly underneath: MCQ Countdown -> Automatically switches to Written Countdown once MCQ is submitted or MCQ time ends!
+      // Show MCQ timer directly underneath ONLY while MCQ is still active & not yet submitted;
+      // Once MCQ is submitted or its timer ends, hide the secondary timer cleanly!
       if (!subs.mcq && state.mcqRemainingMs > 0) {
         mcqLabel.textContent = 'MCQ Time Left';
-        mcqVal.textContent = U.formatExamTimer(state.mcqRemainingMs, true);
+        mcqVal.textContent = formatMinutesTimer(state.mcqRemainingMs);
         mcqBox.classList.add('timer-danger');
         if (state.mcqRemainingMs <= 5 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
           alertBox.textContent = 'MCQ-এর ৫ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
         }
       } else {
-        mcqLabel.textContent = 'Written Time Left';
-        mcqVal.textContent = U.formatExamTimer(state.totalExamRemainingMs, true);
-        mcqBox.classList.add('timer-danger');
+        mcqBox.classList.add('hidden');
         if (state.totalExamRemainingMs <= 10 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
           alertBox.textContent = 'Written-এর ১০ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
@@ -718,32 +728,41 @@ window.TMStudent = (function () {
     }
 
     totalLabel.textContent = 'Exam Ended';
-    totalVal.textContent = '00:00';
-    mcqLabel.textContent = subs.mcq ? 'Written Ended' : 'MCQ Ended';
-    mcqVal.textContent = '00:00';
+    totalVal.textContent = '00:00 Minutes';
+    mcqBox.classList.add('hidden');
     fill.style.width = '100%';
   }
 
-  /* ==================== DEDICATED WRITTEN SUBMISSION SUCCESS & SAMPLE ANSWER PAGE ==================== */
+  /* ==================== SUBMISSION SUCCESS / EXAM ENDED & SAMPLE ANSWER PAGE ==================== */
 
-  function renderSubmissionSuccessPage(container, test, subs) {
+  function renderSubmissionSuccessPage(container, test, subs, isTimeEndedWithoutSubmit) {
     const mcqSub = subs.mcq || null;
     const writtenSub = subs.written || null;
     const solutionUrl = test.solutionDriveUrl || '';
     const solutionPreview = U.toDrivePreviewUrl(solutionUrl);
     const solutionOpen = U.toDriveOpenUrl(solutionUrl);
-    const hasQuestionPdf = Boolean(U.toDrivePreviewUrl(test.questionDriveUrl || test.mcqDriveUrl || ''));
+    const hasQuestionPdf = Boolean(test.keepViewableAfter && U.toDrivePreviewUrl(test.questionDriveUrl || test.mcqDriveUrl || ''));
+
+    const heroBadge = isTimeEndedWithoutSubmit
+      ? '<span class="badge badge-danger mb-12" style="margin-bottom:6px;">EXAM TIME ENDED</span>'
+      : '<span class="badge badge-live mb-12" style="margin-bottom:6px;">SUBMISSION SUCCESSFUL</span>';
+    const heroTitle = isTimeEndedWithoutSubmit
+      ? 'পরীক্ষার নির্ধারিত সময় শেষ হয়েছে'
+      : 'আপনার উত্তরপত্র সফলভাবে সাবমিট হয়েছে!';
+    const heroDesc = isTimeEndedWithoutSubmit
+      ? `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার সময় শেষ হয়ে যাওয়ায় উত্তরপত্র সাবমিশন বন্ধ হয়েছে। নিচের বাটন থেকে নমুনা উত্তরপত্র দেখতে পারবেন।`
+      : `<strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার MCQ ও Written উভয় উত্তরপত্র অটো-রিনেইম হয়ে Google Drive-এ সংরক্ষিত হয়েছে।`;
 
     container.innerHTML = `
       <div class="completed-page-wrap">
-        <div class="completed-hero-card">
+        <div class="completed-hero-card" ${isTimeEndedWithoutSubmit ? 'style="border-color:var(--border-strong);border-top-color:var(--danger);"' : ''}>
           <div class="completed-hero-top">
             <div class="completed-hero-left">
-              <div class="completed-check-circle">${SUCCESS_CHECK_SVG}</div>
+              ${!isTimeEndedWithoutSubmit ? `<div class="completed-check-circle">${SUCCESS_CHECK_SVG}</div>` : ''}
               <div>
-                <span class="badge badge-live mb-12" style="margin-bottom:6px;">SUBMISSION SUCCESSFUL</span>
-                <h3>আপনার উত্তরপত্র সফলভাবে সাবমিট হয়েছে!</h3>
-                <p><strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার MCQ ও Written উভয় উত্তরপত্র অটো-রিনেইম হয়ে Google Drive-এ সংরক্ষিত হয়েছে।</p>
+                ${heroBadge}
+                <h3>${heroTitle}</h3>
+                <p>${heroDesc}</p>
               </div>
             </div>
             <div class="header-btn-group">
@@ -752,22 +771,24 @@ window.TMStudent = (function () {
             </div>
           </div>
 
-          <div class="completed-receipts-grid">
-            ${mcqSub ? `
-              <div class="completed-receipt-item">
-                <span class="completed-receipt-label">✓ MCQ উত্তরপত্র (MCQ ফোল্ডার)</span>
-                <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(mcqSub.fileName)}</code>
-                <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))} ${mcqSub.fileUrl ? `• <a href="${U.escapeHtml(mcqSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
-              </div>
-            ` : ''}
-            ${writtenSub ? `
-              <div class="completed-receipt-item">
-                <span class="completed-receipt-label">✓ Written Single PDF (Written ফোল্ডার)</span>
-                <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(writtenSub.fileName)}</code>
-                <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))} ${writtenSub.fileUrl ? `• <a href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
-              </div>
-            ` : ''}
-          </div>
+          ${(mcqSub || writtenSub) ? `
+            <div class="completed-receipts-grid">
+              ${mcqSub ? `
+                <div class="completed-receipt-item">
+                  <span class="completed-receipt-label">✓ MCQ উত্তরপত্র (MCQ ফোল্ডার)</span>
+                  <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(mcqSub.fileName)}</code>
+                  <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))} ${mcqSub.fileUrl ? `• <a href="${U.escapeHtml(mcqSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
+                </div>
+              ` : ''}
+              ${writtenSub ? `
+                <div class="completed-receipt-item">
+                  <span class="completed-receipt-label">✓ Written Single PDF (Written ফোল্ডার)</span>
+                  <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(writtenSub.fileName)}</code>
+                  <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))} ${writtenSub.fileUrl ? `• <a href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
         </div>
 
         <!-- Sample Answer Sheet (নমুনা উত্তরপত্র) Section -->
@@ -775,11 +796,11 @@ window.TMStudent = (function () {
           <div class="solution-header">
             <div>
               <h4>নমুনা উত্তরপত্র (Sample Answer Sheet)</h4>
-              <p class="muted" style="font-size:0.86rem;">আপনার উত্তর যাচাই করার জন্য এই মডেল টেস্টের নমুনা উত্তরপত্র নিচে থেকে দেখতে পারবেন</p>
+              <p class="muted" style="font-size:0.86rem;">আপনার উত্তর যাচাই করার জন্য এই মডেল টেস্টের নমুনা উত্তরপত্র নিচের বাটন থেকে দেখতে পারবেন</p>
             </div>
             <div class="header-btn-group">
               ${solutionPreview ? `
-                <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-primary'} btn-sm" id="toggleSolutionPdfBtn">
+                <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-live'} btn-sm" id="toggleSolutionPdfBtn">
                   ${showingSolutionViewer ? 'নমুনা উত্তরপত্র লুকান' : 'নমুনা উত্তরপত্র দেখুন'}
                 </button>
                 ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
@@ -833,7 +854,13 @@ window.TMStudent = (function () {
 
     // 0. If Written has been submitted -> Dedicated Submission Success & Sample Answer Page!
     if (subs.written && !viewingQuestionAfterComplete) {
-      renderSubmissionSuccessPage(workspace, test, subs);
+      renderSubmissionSuccessPage(workspace, test, subs, false);
+      return;
+    }
+
+    // 0b. If Exam Time has Ended (even without Written submission) -> Show Exam Ended + Sample Answer Button!
+    if (state.phase === 'ended' && !isAdmin && !viewingQuestionAfterComplete) {
+      renderSubmissionSuccessPage(workspace, test, subs, true);
       return;
     }
 
@@ -851,7 +878,7 @@ window.TMStudent = (function () {
       return;
     }
 
-    // 2. Require Rules Consent before viewing PDF
+    // 2. Require Rules Consent before viewing PDF (during active exam)
     if (!hasConsent) {
       workspace.innerHTML = `
         <div class="card exam-locked-card">
@@ -862,20 +889,6 @@ window.TMStudent = (function () {
         </div>
       `;
       document.getElementById('openConsentNowBtn').addEventListener('click', () => openRulesConsentModal(test));
-      return;
-    }
-
-    // 3. Ended & archive disabled
-    if (state.phase === 'ended' && !test.keepViewableAfter && !isAdmin) {
-      workspace.innerHTML = `
-        <div class="card exam-locked-card">
-          <span class="badge badge-subtle mb-12">Ended</span>
-          <h3>এই পরীক্ষার সময় শেষ হয়েছে</h3>
-          <p>নির্ধারিত সময় অতিক্রম হওয়ায় প্রশ্নপত্র ও উত্তরপত্র সাবমিশন বন্ধ করা হয়েছে।</p>
-          <button type="button" class="btn btn-outline" id="backFromEndedBtn">তালিকায় ফিরুন</button>
-        </div>
-      `;
-      document.getElementById('backFromEndedBtn').addEventListener('click', exitExamRoom);
       return;
     }
 
@@ -894,10 +907,10 @@ window.TMStudent = (function () {
     const autoWrittenName = U.buildSuggestedPdfName(currentUser, test, 'Written');
 
     workspace.innerHTML = `
-      ${writtenSub ? `
-        <div class="alert alert-live" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <span>আপনার উত্তরপত্র সফলভাবে সাবমিট হয়ে গেছে।</span>
-          <button type="button" class="btn btn-live btn-sm" id="backToSuccessPageBtn">← সফল সাবমিশন ও নমুনা উত্তরপত্র পেজে ফিরুন</button>
+      ${(writtenSub || (state.phase === 'ended' && !isAdmin)) ? `
+        <div class="alert ${writtenSub ? 'alert-live' : 'alert-warn'}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span>${writtenSub ? 'আপনার উত্তরপত্র সফলভাবে সাবমিট হয়ে গেছে।' : 'পরীক্ষার নির্ধারিত সময় শেষ হয়েছে।'}</span>
+          <button type="button" class="btn btn-live btn-sm" id="backToSuccessPageBtn">← নমুনা উত্তরপত্র দেখুন</button>
         </div>
       ` : ''}
 
@@ -942,7 +955,7 @@ window.TMStudent = (function () {
           ${!mcqSub && (state.phase === 'mcq' || (state.phase === 'upcoming' && isAdmin)) ? `
             <div class="mcq-upload-countdown-bar">
               <span class="mcq-upload-countdown-label">MCQ Submission Time Left</span>
-              <span class="mcq-upload-countdown-time" id="mcqCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.mcqMin).padStart(2, '0')}:00` : U.formatExamTimer(state.mcqRemainingMs, true)}</span>
+              <span class="mcq-upload-countdown-time" id="mcqCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.mcqMin).padStart(2, '0')}:00 ${state.mcqMin === 1 ? 'Minute' : 'Minutes'}` : formatMinutesTimer(state.mcqRemainingMs)}</span>
             </div>
           ` : ''}
 
@@ -1002,7 +1015,7 @@ window.TMStudent = (function () {
           ` : (canUploadWritten ? `
             <div class="mcq-upload-countdown-bar">
               <span class="mcq-upload-countdown-label">Written Submission Time Left</span>
-              <span class="mcq-upload-countdown-time" id="writtenCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.writtenMin).padStart(2, '0')}:00` : U.formatExamTimer(state.totalExamRemainingMs, true)}</span>
+              <span class="mcq-upload-countdown-time" id="writtenCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.writtenMin).padStart(2, '0')}:00 ${state.writtenMin === 1 ? 'Minute' : 'Minutes'}` : formatMinutesTimer(state.totalExamRemainingMs)}</span>
             </div>
             <label class="upload-dropzone" id="writtenDropzone" for="writtenFileInput">
               <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />
