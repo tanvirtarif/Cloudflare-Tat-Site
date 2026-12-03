@@ -15,7 +15,7 @@
     <!-- Loading Screen -->
     <div id="bootLoader" class="boot-loader">
       <div class="spinner"></div>
-      <p>লোড হচ্ছে...</p>
+      <p>Loading...(Please wait)</p>
     </div>
 
     <!-- Login View -->
@@ -32,26 +32,26 @@
 
         <form id="loginForm" class="card login-card" novalidate>
           <div class="login-card-head">
-            <h2>পোর্টালে লগইন করুন</h2>
-            <p>আপনার নির্ধারিত ইউজারনেইম এবং পাসওয়ার্ড দিন</p>
+            <h2>Login Portal</h2>
+            <p>Enter your Username and Password</p>
           </div>
 
           <div id="loginError" class="alert alert-danger hidden" role="alert"></div>
 
           <div class="field">
-            <label for="loginUsername">ইউজারনেইম</label>
-            <input type="text" id="loginUsername" name="username" autocomplete="username" placeholder="যেমন: du101" required />
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" name="username" autocomplete="username" placeholder="Example: 49_Abdullah" required />
           </div>
 
           <div class="field">
-            <label for="loginPassword">পাসওয়ার্ড</label>
+            <label for="loginPassword">Password</label>
             <div class="input-with-action">
-              <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন" required />
+              <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Example: 13194" required />
               <button type="button" id="togglePasswordBtn" class="icon-btn-inline" aria-label="পাসওয়ার্ড দেখুন">দেখুন</button>
             </div>
           </div>
 
-          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">লগইন করুন</button>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">Login</button>
 
           <div id="demoNotice" class="demo-box hidden">
             <div class="demo-box-title">ডেমো প্রিভিউ মোড (লোকাল স্টোরেজ)</div>
@@ -68,7 +68,7 @@
         </form>
 
         <footer class="login-footer">
-          <span>11:00 AM – 12:30 PM (90 Min) • MCQ 45 Min &amp; Written 45 Min</span>
+          <span>Please contact the Admin if you forgot your Username or Password.</span>
         </footer>
       </div>
     </main>
@@ -98,7 +98,7 @@
               <span id="userPillName" class="user-pill-name"></span>
               <span id="userPillMeta" class="user-pill-meta"></span>
             </div>
-            <button type="button" id="logoutBtn" class="btn btn-logout-red btn-sm">লগআউট</button>
+            <button type="button" id="logoutBtn" class="btn btn-logout-red btn-sm">Logout</button>
           </div>
         </div>
       </header>
@@ -128,11 +128,11 @@
                 </svg>
               </span>
               <div class="rules-callout-text">
-                <strong>পরীক্ষার নিয়মাবলি ও করণীয়</strong>
-                <span>OMR পূরণ, MCQ ও Written PDF সাবমিশনের জরুরি নির্দেশনা পড়ুন</span>
+                <strong>নিয়মকানুন ও শর্তাবলি</strong>
+                <span>OMR পূরণ, MCQ ও Written PDF সাবমিশন সহ পরীক্ষার অংশগ্রহণের বিস্তারিত নিয়ম ও জরুরি নির্দেশনা পড়ুন</span>
               </div>
             </div>
-            <span class="rules-callout-action">নিয়মাবলি দেখুন →</span>
+            <span class="rules-callout-action">Open →</span>
           </button>
 
           <!-- Closest / Live Exam Spotlight -->
@@ -140,7 +140,7 @@
 
           <!-- Unified Single-Row Exam Routine List -->
           <div class="list-header-bar">
-            <h2>পরীক্ষার তালিকা ও সময়সূচি</h2>
+            <h2>ROUTINE</h2>
           </div>
           <div id="examRoutineList" class="routine-rows-list"></div>
         </main>
@@ -150,7 +150,7 @@
           <div class="exam-sticky-bar">
             <div class="container exam-bar-inner">
               <div class="exam-bar-left">
-                <button type="button" id="exitExamBtn" class="btn btn-back-visible btn-sm">← তালিকা</button>
+                <button type="button" id="exitExamBtn" class="btn btn-back-visible btn-sm">← Back</button>
                 <div class="exam-bar-title-group">
                   <span id="examRoomCode" class="code-tag">FMT 01</span>
                   <h2 id="examRoomTitle" class="exam-bar-title">Final Model Test 01</h2>
