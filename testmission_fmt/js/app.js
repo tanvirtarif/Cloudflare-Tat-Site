@@ -47,7 +47,7 @@
     toggleBtn.addEventListener('click', () => {
       const isPass = passInput.type === 'password';
       passInput.type = isPass ? 'text' : 'password';
-      toggleBtn.textContent = isPass ? 'লুকান' : 'দেখুন';
+      toggleBtn.textContent = isPass ? 'Hide' : 'Show';
     });
 
     document.querySelectorAll('[data-fill-user]').forEach((chip) => {
@@ -78,7 +78,7 @@
       adminPreviewingStudent = false;
       document.getElementById('loginPassword').value = '';
       showLogin();
-      U.showToast('সফলভাবে লগআউট হয়েছে।');
+      U.showToast('Logout successful.');
     });
 
     document.getElementById('switchRoleViewBtn').addEventListener('click', () => {
@@ -110,18 +110,18 @@
 
     errEl.classList.add('hidden');
     if (!username || !password) {
-      errEl.textContent = 'অনুগ্রহ করে ইউজারনেইম এবং পাসওয়ার্ড দিন।';
+      errEl.textContent = 'Please enter correct Username & Password.';
       errEl.classList.remove('hidden');
       return;
     }
 
     btn.disabled = true;
-    btn.textContent = 'যাচাই করা হচ্ছে...';
+    btn.textContent = 'Verifying...';
 
     try {
       const loginRes = await Api.login(username, password);
       if (!loginRes.ok) {
-        throw new Error(loginRes.error || 'লগইন ব্যর্থ হয়েছে।');
+        throw new Error(loginRes.error || 'Sorry, Login failed.');
       }
 
       Api.saveSession({ username, password }, loginRes.user);
@@ -135,11 +135,11 @@
       }
       enterPortal(loginRes);
     } catch (err) {
-      errEl.textContent = err.message || 'সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট বা API URL পরীক্ষা করুন।';
+      errEl.textContent = err.message || 'সার্ভারে সংযোগ করা যায়নি।';
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'লগইন করুন';
+      btn.textContent = 'Login';
     }
   }
 
