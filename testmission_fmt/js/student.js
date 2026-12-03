@@ -1,0 +1,1158 @@
+/**
+ * Student Portal & Exam Room Controller
+ * - Highlighted Rules popup button right below Notice Banner
+ * - Closest / Live exam spotlight + single-row chronological routine list
+ * - English weekdays (Sun..Sat), AM/PM times, day/days, Time Left / MCQ Left (No Grace Time)
+ * - Live remaining exam countdown highlighted in crisp Crimson Red
+ * - Warning popups at 30 min, 15 min, and 5 min remaining for BOTH MCQ and Written
+ * - Strict One-Time Submission + Auto-Rename into MCQ & Written Google Drive folders
+ * - Dedicated Submission Success Page right after Written submit with Sample Answer PDF viewer
+ */
+window.TMStudent = (function () {
+  const U = window.TMUtils;
+  const Api = window.TMApi;
+
+  const UPLOAD_ICON_SVG = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="17 8 12 3 7 8"></polyline>
+      <line x1="12" y1="3" x2="12" y2="15"></line>
+    </svg>
+  `;
+
+  const FILE_CHECK_SVG = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+      <polyline points="9 15 11 17 15 13"></polyline>
+    </svg>
+  `;
+
+  const LOCK_ICON_SVG = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+  `;
+
+  const SUCCESS_CHECK_SVG = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  `;
+
+  const WARNING_MILESTONES_MIN = [30, 15, 5];
+
+  let currentUser = null;
+  let currentSettings = {};
+  let allTests = [];
+  let mySubmissions = {};
+
+  let openTestId = null;
+  let consentedTestId = null;
+  let pendingConsentTestId = null;
+  let viewingQuestionAfterComplete = false;
+  let showingSolutionViewer = false;
+  let lastRenderedSignature = null;
+  let tickTimer = null;
+  let isSyncingStart = false;
+
+  // Warning milestone tracking per exam session
+  let shownWarnings = new Set();
+  let shownPreExamOmrWarnings = new Set();
+  let prevUntilStartMap = {};
+  let prevMcqRemSec = null;
+  let prevTotalRemSec = null;
+
+  function init(user, settings, tests, submissionsMap) {
+    currentUser = user;
+    currentSettings = settings || {};
+    allTests = Array.isArray(tests) ? tests : [];
+    mySubmissions = submissionsMap || {};
+
+    bindEventsOnce();
+    renderRulesModals();
+    renderDashboardHeader();
+    seedPreExamCountdownMap();
+    showDashboardView();
+    startTicker();
+  }
+
+  function seedPreExamCountdownMap() {
+    const now = U.nowMs();
+    allTests.forEach((t) => {
+      if (t.category === 'milestone' || t.active === false) return;
+      const st = U.getTestState(t, now);
+      if (st.phase === 'upcoming') {
+        prevUntilStartMap[t.id] = Math.ceil(st.untilStartMs / 1000);
+      }
+    });
+  }
+
+  function updateData(user, settings, tests, submissionsMap) {
+    currentUser = user;
+    currentSettings = settings || {};
+    allTests = Array.isArray(tests) ? tests : [];
+    if (submissionsMap) mySubmissions = submissionsMap;
+
+    renderDashboardHeader();
+    if (openTestId) {
+      const test = allTests.find((t) => t.id === openTestId);
+      if (test && test.category !== 'milestone') renderExamWorkspace(test);
+      else exitExamRoom();
+    } else {
+      renderDashboardList();
+    }
+  }
+
+  let eventsBound = false;
+  function bindEventsOnce() {
+    if (eventsBound) return;
+    eventsBound = true;
+
+    document.getElementById('openRulesPopupBtn').addEventListener('click', () => {
+      document.getElementById('rulesViewModalBody').scrollTop = 0;
+      document.getElementById('rulesViewModal').classList.remove('hidden');
+    });
+
+    document.getElementById('exitExamBtn').addEventListener('click', exitExamRoom);
+
+    const agreeCb = document.getElementById('rulesAgreeCheckbox');
+    const proceedBtn = document.getElementById('rulesConsentProceedBtn');
+
+    agreeCb.addEventListener('change', () => {
+      proceedBtn.disabled = !agreeCb.checked;
+    });
+
+    proceedBtn.addEventListener('click', () => {
+      if (!agreeCb.checked || !pendingConsentTestId) return;
+      const targetId = pendingConsentTestId;
+      pendingConsentTestId = null;
+      consentedTestId = targetId;
+      document.getElementById('rulesConsentModal').classList.add('hidden');
+      enterExamRoomDirectly(targetId);
+    });
+  }
+
+  function startTicker() {
+    stopTicker();
+    tickTimer = setInterval(() => {
+      if (openTestId) {
+        const test = allTests.find((t) => t.id === openTestId);
+        if (test) updateExamLiveTick(test);
+      } else {
+        updateDashboardLiveTick();
+      }
+    }, 1000);
+  }
+
+  function stopTicker() {
+    if (tickTimer) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function showDashboardView() {
+    openTestId = null;
+    consentedTestId = null;
+    viewingQuestionAfterComplete = false;
+    showingSolutionViewer = false;
+    document.getElementById('examRoomView').classList.add('hidden');
+    document.getElementById('studentTestsView').classList.remove('hidden');
+    renderDashboardList();
+  }
+
+  function renderRulesModals() {
+    const html = window.TMRules.renderRulesHtml();
+    document.getElementById('rulesViewModalBody').innerHTML = html;
+    document.getElementById('rulesConsentBody').innerHTML = html;
+  }
+
+  function renderDashboardHeader() {
+    const noticeEl = document.getElementById('studentNoticeBanner');
+    if (currentSettings.notice && currentSettings.notice.trim()) {
+      noticeEl.textContent = currentSettings.notice.trim();
+      noticeEl.classList.remove('hidden');
+    } else {
+      noticeEl.classList.add('hidden');
+    }
+
+    const linksEl = document.getElementById('studentQuickLinks');
+    const links = [];
+    if (currentSettings.classroomUrl) {
+      links.push(`<a class="btn btn-outline btn-sm" href="${U.escapeHtml(currentSettings.classroomUrl)}" target="_blank" rel="noopener">Classroom ↗</a>`);
+    }
+    if (currentSettings.telegramUrl) {
+      links.push(`<a class="btn btn-outline btn-sm" href="${U.escapeHtml(currentSettings.telegramUrl)}" target="_blank" rel="noopener">Telegram ↗</a>`);
+    }
+    linksEl.innerHTML = links.join('');
+
+    const strip = document.getElementById('studentIdStrip');
+    strip.innerHTML = `
+      <strong>${U.escapeHtml(currentUser.name || currentUser.username)}</strong>
+      ${currentUser.roll ? `<span class="compact-id-chip">Roll: ${U.escapeHtml(currentUser.roll)}</span>` : ''}
+      ${currentUser.serial ? `<span class="compact-id-chip">SL: ${U.escapeHtml(currentUser.serial)}</span>` : ''}
+    `;
+  }
+
+  function formatRowCountdownText(state) {
+    if (state.phase === 'upcoming') {
+      return U.formatFullLiveCountdown(state.untilStartMs);
+    }
+    if (state.phase === 'mcq' || state.phase === 'written') {
+      return `Time Left ${U.formatExamTimer(state.totalExamRemainingMs, true)}`;
+    }
+    return 'Ended';
+  }
+
+  function pickSpotlightExam(sortedTests, now) {
+    if (!sortedTests.length) return null;
+    const live = sortedTests.find((t) => {
+      if (t.category === 'milestone') return false;
+      const p = U.getTestState(t, now).phase;
+      return p === 'mcq' || p === 'written';
+    });
+    if (live) return live;
+
+    const upcoming = sortedTests.find((t) => U.getTestState(t, now).phase === 'upcoming');
+    return upcoming || null;
+  }
+
+  function renderDashboardList() {
+    const visible = allTests
+      .filter((t) => t.active !== false)
+      .slice()
+      .sort((a, b) => {
+        const ta = U.parseLocalDateTime(a.examDate, a.startTime) || 0;
+        const tb = U.parseLocalDateTime(b.examDate, b.startTime) || 0;
+        return ta - tb;
+      });
+
+    const now = U.nowMs();
+    const spotlight = pickSpotlightExam(visible, now);
+    renderSpotlightCard(spotlight, now);
+
+    const listEl = document.getElementById('examRoutineList');
+    if (visible.length === 0) {
+      listEl.innerHTML = `<div class="card exam-locked-card"><h3>কোনো পরীক্ষা পাওয়া যায়নি</h3><p>পরবর্তী নোটিসের জন্য অপেক্ষা করুন।</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = visible.map((test) => {
+      const state = U.getTestState(test, now);
+      const isDuExam = test.category === 'milestone';
+      const isLive = !isDuExam && (state.phase === 'mcq' || state.phase === 'written');
+      const subs = mySubmissions[test.id] || {};
+      const isSubmitted = Boolean(subs.written);
+      const disabledEnded = !isDuExam && state.phase === 'ended' && !test.keepViewableAfter && !isSubmitted;
+
+      const dateStr = U.formatShortDateDDMMYY(test.examDate);
+      const dayStr = U.formatWeekdayShort(test.examDate);
+      const timeRange = `${U.formatTimeEn(state.startMs)} – ${U.formatTimeEn(state.examEndMs)}`;
+
+      return `
+        <div class="exam-row ${isDuExam ? 'is-du-exam' : ''} ${isLive ? 'is-live' : ''}" data-exam-row="${U.escapeHtml(test.id)}">
+          <div class="exam-row-main">
+            <span class="exam-row-code">${U.escapeHtml(test.code || 'FMT')}</span>
+            <div class="exam-row-info">
+              <span class="exam-row-name">${U.escapeHtml(test.title)}</span>
+              <span class="exam-row-schedule">
+                <span>${U.escapeHtml(dateStr)}</span>
+                <span>•</span>
+                <span>${U.escapeHtml(dayStr)}</span>
+                <span>•</span>
+                <span>${U.escapeHtml(timeRange)}</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="exam-row-right">
+            <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownText(state)}</span>
+            ${isDuExam
+              ? '<span class="du-exam-tag">DU Exam</span>'
+              : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}" ${disabledEnded ? 'disabled' : ''}>Enter</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-enter-test]').forEach((btn) => {
+      btn.addEventListener('click', () => handleEnterTestClick(btn.dataset.enterTest));
+    });
+  }
+
+  function renderSpotlightCard(test, now) {
+    const container = document.getElementById('nextExamSpotlight');
+    if (!test) {
+      container.classList.add('hidden');
+      container.innerHTML = '';
+      return;
+    }
+
+    const st = U.getTestState(test, now);
+    const isDuExam = test.category === 'milestone';
+    const isLive = !isDuExam && (st.phase === 'mcq' || st.phase === 'written');
+    const dateStr = U.formatShortDateDDMMYY(test.examDate);
+    const dayStr = U.formatWeekdayShort(test.examDate);
+    const timeRange = `${U.formatTimeEn(st.startMs)} – ${U.formatTimeEn(st.examEndMs)}`;
+
+    const timerLabel = isLive ? 'Time Left' : 'Starts in';
+    const timerVal = isLive
+      ? U.formatExamTimer(st.totalExamRemainingMs, true)
+      : U.formatFullLiveCountdown(st.untilStartMs);
+
+    container.classList.remove('hidden');
+    container.innerHTML = `
+      <div class="spotlight-card ${isLive ? 'is-live' : ''} ${isDuExam ? 'is-du-exam' : ''}" data-spotlight-id="${U.escapeHtml(test.id)}">
+        <div class="spotlight-left">
+          <div class="spotlight-eyebrow">
+            <span class="badge ${isLive ? 'badge-danger' : (isDuExam ? 'badge-warn' : 'badge-accent')}">
+              ${isLive ? 'LIVE NOW' : (isDuExam ? 'UPCOMING DU EXAM' : 'NEXT EXAM')}
+            </span>
+            <span class="code-tag">${U.escapeHtml(test.code)}</span>
+          </div>
+          <div class="spotlight-title">${U.escapeHtml(test.title)}</div>
+          <div class="spotlight-meta">${U.escapeHtml(dateStr)} (${U.escapeHtml(dayStr)}) • ${U.escapeHtml(timeRange)}</div>
+        </div>
+
+        <div class="spotlight-right">
+          <div class="spotlight-timer-block">
+            <span class="spotlight-timer-label" id="spotlightTimerLabel">${timerLabel}</span>
+            <span class="spotlight-timer-value" id="spotlightTimerValue">${timerVal}</span>
+          </div>
+          ${isDuExam
+            ? '<span class="du-exam-tag">DU Exam</span>'
+            : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'}" data-spotlight-enter="${U.escapeHtml(test.id)}">Enter →</button>`}
+        </div>
+      </div>
+    `;
+
+    const enterBtn = container.querySelector('[data-spotlight-enter]');
+    if (enterBtn) {
+      enterBtn.addEventListener('click', () => handleEnterTestClick(enterBtn.dataset.spotlightEnter));
+    }
+  }
+
+  function updateDashboardLiveTick() {
+    const now = U.nowMs();
+    allTests.forEach((test) => {
+      const state = U.getTestState(test, now);
+      checkPreExamOmrWarning(test, state);
+
+      const cdEl = document.querySelector(`[data-row-cd="${CSS.escape(test.id)}"]`);
+      if (!cdEl) return;
+      const subs = mySubmissions[test.id] || {};
+      if (subs.written) {
+        cdEl.textContent = 'Submitted ✓';
+        return;
+      }
+      cdEl.textContent = formatRowCountdownText(state);
+    });
+
+    const spotEl = document.querySelector('[data-spotlight-id]');
+    if (spotEl) {
+      const t = allTests.find((x) => x.id === spotEl.dataset.spotlightId);
+      if (t) {
+        const st = U.getTestState(t, now);
+        const lbl = document.getElementById('spotlightTimerLabel');
+        const val = document.getElementById('spotlightTimerValue');
+        const isLive = t.category !== 'milestone' && (st.phase === 'mcq' || st.phase === 'written');
+        if (lbl && val) {
+          lbl.textContent = isLive ? 'Time Left' : 'Starts in';
+          val.textContent = isLive
+            ? U.formatExamTimer(st.totalExamRemainingMs, true)
+            : U.formatFullLiveCountdown(st.untilStartMs);
+        }
+      }
+    }
+  }
+
+  /* ==================== ENTER CLICK -> RULES CONSENT POPUP OR SUCCESS/COUNTDOWN ==================== */
+
+  function handleEnterTestClick(testId) {
+    const test = allTests.find((t) => t.id === testId);
+    if (!test || test.category === 'milestone') return;
+
+    const subs = mySubmissions[test.id] || {};
+    // If already submitted Written, go directly to Submission Success & Sample Answer Page!
+    if (subs.written) {
+      consentedTestId = test.id;
+      viewingQuestionAfterComplete = false;
+      showingSolutionViewer = false;
+      enterExamRoomDirectly(testId);
+      return;
+    }
+
+    const st = U.getTestState(test);
+    if (st.phase === 'upcoming' && currentUser.role !== 'admin') {
+      consentedTestId = null;
+      enterExamRoomDirectly(testId);
+      return;
+    }
+
+    if (st.phase === 'ended' && !test.keepViewableAfter && currentUser.role !== 'admin') {
+      U.showToast('এই পরীক্ষার নির্ধারিত সময় শেষ হয়েছে।', 'error');
+      return;
+    }
+
+    openRulesConsentModal(test);
+  }
+
+  function openRulesConsentModal(test) {
+    pendingConsentTestId = test.id;
+    const agreeCb = document.getElementById('rulesAgreeCheckbox');
+    const proceedBtn = document.getElementById('rulesConsentProceedBtn');
+    agreeCb.checked = false;
+    proceedBtn.disabled = true;
+
+    document.getElementById('rulesConsentExamSub').textContent = `${test.code} — ${test.title}`;
+    document.getElementById('rulesConsentBody').scrollTop = 0;
+    document.getElementById('rulesConsentModal').classList.remove('hidden');
+  }
+
+  function openExamRoom(testId) {
+    handleEnterTestClick(testId);
+  }
+
+  function enterExamRoomDirectly(testId) {
+    const test = allTests.find((t) => t.id === testId);
+    if (!test || test.category === 'milestone') return;
+
+    openTestId = testId;
+    lastRenderedSignature = null;
+    viewingQuestionAfterComplete = false;
+    showingSolutionViewer = false;
+
+    // Reset warning trackers for this session
+    shownWarnings = new Set();
+    const initialSt = U.getTestState(test);
+    prevMcqRemSec = Math.ceil(initialSt.mcqRemainingMs / 1000);
+    prevTotalRemSec = Math.ceil(initialSt.totalExamRemainingMs / 1000);
+
+    document.getElementById('studentTestsView').classList.add('hidden');
+    document.getElementById('examRoomView').classList.remove('hidden');
+
+    document.getElementById('examRoomCode').textContent = test.code || 'FMT';
+    document.getElementById('examRoomTitle').textContent = test.title;
+
+    renderExamWorkspace(test);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    // If entering an upcoming exam room within the final 15 minutes before start, show OMR reminder once
+    if (initialSt.phase === 'upcoming' && initialSt.untilStartMs > 0 && initialSt.untilStartMs <= 15 * 60 * 1000 && !shownPreExamOmrWarnings.has(test.id)) {
+      shownPreExamOmrWarnings.add(test.id);
+      triggerPreExamOmrPopup(test);
+    }
+  }
+
+  function exitExamRoom() {
+    openTestId = null;
+    consentedTestId = null;
+    viewingQuestionAfterComplete = false;
+    showingSolutionViewer = false;
+    lastRenderedSignature = null;
+    showDashboardView();
+  }
+
+  async function syncFreshExamData() {
+    if (isSyncingStart) return;
+    isSyncingStart = true;
+    try {
+      const res = await Api.getDashboard();
+      if (res && res.ok) {
+        allTests = res.tests || allTests;
+        mySubmissions = res.mySubmissions || mySubmissions;
+        const t = allTests.find((x) => x.id === openTestId);
+        if (t) renderExamWorkspace(t);
+      }
+    } catch {
+      // ignore transient error
+    } finally {
+      isSyncingStart = false;
+    }
+  }
+
+  /* ==================== 30m / 15m / 5m TIME WARNING POPUPS (MCQ & WRITTEN) ==================== */
+
+  function playSubtleAlertBeep() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch {
+      // Ignore if browser blocks audio before interaction
+    }
+  }
+
+  function triggerPreExamOmrPopup(test) {
+    const badgeEl = document.getElementById('timeWarningBadge');
+    const titleEl = document.getElementById('timeWarningTitle');
+    const msgEl = document.getElementById('timeWarningMessage');
+
+    badgeEl.textContent = 'PRE-EXAM REMINDER • 15 MIN LEFT';
+    titleEl.textContent = 'OMR পূরণ শুরু করুন!';
+    const rollInfo = currentUser && currentUser.roll ? `রোল নং: ${currentUser.roll}` : '';
+    const serialInfo = currentUser && currentUser.serial ? `সিরিয়াল নং: ${currentUser.serial}` : '';
+    const idSummary = [rollInfo, serialInfo].filter(Boolean).join(', ');
+    msgEl.textContent = `${test.code} (${test.title}) শুরু হতে আর ১৫ মিনিট বাকি! নির্ধারিত স্থানে বসে ${idSummary ? `আপনার (${idSummary}) অনুযায়ী ` : ''}OMR শিটের প্রাথমিক তথ্য নির্ভুলভাবে পূরণ শুরু করুন।`;
+
+    document.getElementById('timeWarningModal').classList.remove('hidden');
+    playSubtleAlertBeep();
+  }
+
+  function checkPreExamOmrWarning(test, state) {
+    if (!test || test.category === 'milestone' || test.active === false) return;
+    if (state.phase !== 'upcoming') {
+      prevUntilStartMap[test.id] = 0;
+      return;
+    }
+    const currSec = Math.ceil(state.untilStartMs / 1000);
+    const prevSec = prevUntilStartMap[test.id];
+    const threshold = 15 * 60;
+    if (prevSec != null && prevSec > threshold && currSec <= threshold && !shownPreExamOmrWarnings.has(test.id)) {
+      shownPreExamOmrWarnings.add(test.id);
+      triggerPreExamOmrPopup(test);
+    }
+    prevUntilStartMap[test.id] = currSec;
+  }
+
+  function triggerTimeWarningPopup(part, minutesLeft) {
+    const badgeEl = document.getElementById('timeWarningBadge');
+    const titleEl = document.getElementById('timeWarningTitle');
+    const msgEl = document.getElementById('timeWarningMessage');
+
+    if (part === 'mcq') {
+      badgeEl.textContent = `MCQ WARNING • ${minutesLeft} MIN LEFT`;
+      titleEl.textContent = `MCQ অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
+      if (minutesLeft === 5) {
+        msgEl.textContent = 'শেষ ৫ মিনিট! এখনই পূরণকৃত OMR শিটের স্পষ্ট ছবি/PDF তৈরি করে নিচের ধাপ ১ থেকে সাবমিট সম্পন্ন করুন। সময় শেষ হলে আর জমা নেওয়া হবে না।';
+      } else {
+        msgEl.textContent = `আপনার MCQ উত্তরপত্র সাবমিট করার জন্য আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। সময়মতো OMR পূরণ ও আপলোডের প্রস্তুতি নিন।`;
+      }
+    } else {
+      badgeEl.textContent = `WRITTEN WARNING • ${minutesLeft} MIN LEFT`;
+      titleEl.textContent = `Written অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
+      if (minutesLeft === 5) {
+        msgEl.textContent = 'পরীক্ষা শেষ হতে আর মাত্র ৫ মিনিট বাকি! দ্রুত Written OMR ও খাতার পাতাগুলো ধারাবাহিকতা ঠিক রেখে Single PDF তৈরি করে সাবমিট করুন।';
+      } else {
+        msgEl.textContent = `পরীক্ষা শেষ হতে আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। লেখা গুছিয়ে সময়মতো Single PDF আপলোড নিশ্চিত করুন।`;
+      }
+    }
+
+    document.getElementById('timeWarningModal').classList.remove('hidden');
+    playSubtleAlertBeep();
+  }
+
+  function checkTimeWarningMilestones(test, state, subs) {
+    const currMcqSec = Math.ceil(state.mcqRemainingMs / 1000);
+    const currTotalSec = Math.ceil(state.totalExamRemainingMs / 1000);
+
+    // Only fire warnings during active live exam while student is inside consented exam room and hasn't submitted Written
+    if (consentedTestId === test.id && !subs.written && (state.phase === 'mcq' || state.phase === 'written')) {
+      // 1. MCQ Warnings: 30 min, 15 min, 5 min (only if MCQ not yet submitted & mcqDuration > milestone)
+      if (!subs.mcq && state.phase === 'mcq' && prevMcqRemSec !== null) {
+        for (const m of WARNING_MILESTONES_MIN) {
+          const threshold = m * 60;
+          const key = `mcq-${m}`;
+          if (state.mcqMin > m && !shownWarnings.has(key) && prevMcqRemSec > threshold && currMcqSec <= threshold) {
+            shownWarnings.add(key);
+            triggerTimeWarningPopup('mcq', m);
+            break;
+          }
+        }
+      }
+
+      // 2. Written Warnings: 30 min, 15 min, 5 min (once MCQ is submitted OR during Written phase)
+      if ((subs.mcq || state.phase === 'written') && prevTotalRemSec !== null) {
+        for (const m of WARNING_MILESTONES_MIN) {
+          const threshold = m * 60;
+          const key = `written-${m}`;
+          if (state.totalExamMin > m && !shownWarnings.has(key) && prevTotalRemSec > threshold && currTotalSec <= threshold) {
+            shownWarnings.add(key);
+            triggerTimeWarningPopup('written', m);
+            break;
+          }
+        }
+      }
+    }
+
+    prevMcqRemSec = currMcqSec;
+    prevTotalRemSec = currTotalSec;
+  }
+
+  function updateExamLiveTick(test) {
+    const state = U.getTestState(test);
+    const subs = mySubmissions[test.id] || {};
+    const hasConsent = consentedTestId === test.id;
+    const sig = `${state.phase}|${Boolean(subs.mcq)}|${Boolean(subs.written)}|${hasConsent}|${viewingQuestionAfterComplete}|${showingSolutionViewer}`;
+
+    updateDualTimerHeader(test, state, subs);
+    checkPreExamOmrWarning(test, state);
+    checkTimeWarningMilestones(test, state, subs);
+
+    const bigCd = document.getElementById('upcomingBigCountdown');
+    if (bigCd && state.phase === 'upcoming') {
+      bigCd.textContent = U.formatFullLiveCountdown(state.untilStartMs);
+    }
+
+    const mcqCardTimer = document.getElementById('mcqCardLiveTimer');
+    if (mcqCardTimer) {
+      mcqCardTimer.textContent = state.phase === 'upcoming'
+        ? `${String(state.mcqMin).padStart(2, '0')}:00`
+        : U.formatExamTimer(state.mcqRemainingMs, true);
+    }
+
+    if (lastRenderedSignature && lastRenderedSignature !== sig) {
+      const prevPhase = lastRenderedSignature.split('|')[0];
+      if (prevPhase === 'upcoming' && state.phase !== 'upcoming') {
+        U.showToast('পরীক্ষা শুরু হয়েছে! নিয়মাবলিতে সম্মত হয়ে প্রশ্নপত্র ওপেন করুন।', 'success');
+        syncFreshExamData();
+      }
+      renderExamWorkspace(test);
+    }
+  }
+
+  function updateDualTimerHeader(test, state, subs) {
+    const totalBox = document.getElementById('totalTimerBox');
+    const totalLabel = document.getElementById('totalTimerLabel');
+    const totalVal = document.getElementById('totalTimerValue');
+
+    const mcqBox = document.getElementById('mcqTimerBox');
+    const mcqLabel = document.getElementById('mcqTimerLabel');
+    const mcqVal = document.getElementById('mcqTimerValue');
+
+    const fill = document.getElementById('examProgressFill');
+    const alertBox = document.getElementById('examAlertBox');
+
+    totalBox.className = 'exam-timer-box';
+    mcqBox.className = 'exam-timer-box';
+    fill.className = 'exam-progress-fill';
+    alertBox.className = 'alert hidden';
+
+    if (subs.written) {
+      totalLabel.textContent = 'Exam Status';
+      totalVal.textContent = 'Submitted ✓';
+      totalBox.classList.add('timer-live');
+
+      mcqLabel.textContent = 'MCQ Status';
+      mcqVal.textContent = 'Submitted ✓';
+      mcqBox.classList.add('timer-live');
+      fill.style.width = '100%';
+      fill.classList.add('live');
+      return;
+    }
+
+    if (state.phase === 'upcoming') {
+      totalLabel.textContent = 'Starts in';
+      totalVal.textContent = U.formatFullLiveCountdown(state.untilStartMs);
+      mcqLabel.textContent = `MCQ (${state.mcqMin}m)`;
+      mcqVal.textContent = `${String(state.mcqMin).padStart(2, '0')}:00`;
+      fill.style.width = '0%';
+      return;
+    }
+
+    if (state.phase === 'mcq' || state.phase === 'written') {
+      const elapsedTotal = state.totalExamDurationMs - state.totalExamRemainingMs;
+      const pct = Math.min(100, Math.max(0, (elapsedTotal / state.totalExamDurationMs) * 100));
+      fill.style.width = `${pct.toFixed(1)}%`;
+
+      totalLabel.textContent = 'Time Left';
+      totalVal.textContent = U.formatExamTimer(state.totalExamRemainingMs, true);
+      totalBox.classList.add('timer-danger');
+      fill.classList.add('danger');
+
+      if (subs.mcq) {
+        mcqLabel.textContent = 'MCQ Status';
+        mcqVal.textContent = 'Submitted ✓';
+        mcqBox.classList.add('timer-live');
+      } else if (state.mcqRemainingMs > 0) {
+        mcqLabel.textContent = 'MCQ Left';
+        mcqVal.textContent = U.formatExamTimer(state.mcqRemainingMs, true);
+        mcqBox.classList.add('timer-danger');
+        if (state.mcqRemainingMs <= 5 * 60 * 1000) {
+          alertBox.className = 'alert alert-danger';
+          alertBox.textContent = 'MCQ শেষ হওয়ার ৫ মিনিটের কম বাকি! এখনই OMR ফাইল ধাপ ১-এ আপলোড করে সাবমিট করুন।';
+        }
+      } else {
+        mcqLabel.textContent = 'MCQ Ended';
+        mcqVal.textContent = '00:00';
+        mcqBox.classList.add('timer-danger');
+      }
+
+      if (!alertBox.textContent && subs.mcq && !subs.written && state.totalExamRemainingMs <= 5 * 60 * 1000) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = 'পরীক্ষা শেষ হতে ৫ মিনিটের কম বাকি! এখনই Single PDF তৈরি করে Written সাবমিট করুন।';
+      }
+      return;
+    }
+
+    totalLabel.textContent = 'Exam Ended';
+    totalVal.textContent = '00:00';
+    mcqLabel.textContent = 'MCQ Status';
+    mcqVal.textContent = subs.mcq ? 'Submitted ✓' : 'Ended';
+    fill.style.width = '100%';
+  }
+
+  /* ==================== DEDICATED WRITTEN SUBMISSION SUCCESS & SAMPLE ANSWER PAGE ==================== */
+
+  function renderSubmissionSuccessPage(container, test, subs) {
+    const mcqSub = subs.mcq || null;
+    const writtenSub = subs.written || null;
+    const solutionUrl = test.solutionDriveUrl || '';
+    const solutionPreview = U.toDrivePreviewUrl(solutionUrl);
+    const solutionOpen = U.toDriveOpenUrl(solutionUrl);
+    const hasQuestionPdf = Boolean(U.toDrivePreviewUrl(test.questionDriveUrl || test.mcqDriveUrl || ''));
+
+    container.innerHTML = `
+      <div class="completed-page-wrap">
+        <div class="completed-hero-card">
+          <div class="completed-hero-top">
+            <div class="completed-hero-left">
+              <div class="completed-check-circle">${SUCCESS_CHECK_SVG}</div>
+              <div>
+                <span class="badge badge-live mb-12" style="margin-bottom:6px;">SUBMISSION SUCCESSFUL</span>
+                <h3>আপনার উত্তরপত্র সফলভাবে সাবমিট হয়েছে!</h3>
+                <p><strong>${U.escapeHtml(test.code)} — ${U.escapeHtml(test.title)}</strong> পরীক্ষার MCQ ও Written উভয় উত্তরপত্র অটো-রিনেইম হয়ে Google Drive-এ সংরক্ষিত হয়েছে।</p>
+              </div>
+            </div>
+            <div class="header-btn-group">
+              ${hasQuestionPdf ? `<button type="button" class="btn btn-outline btn-sm" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" id="backToHomeFromDoneBtn">← পরীক্ষাসমূহের তালিকায় ফিরুন</button>
+            </div>
+          </div>
+
+          <div class="completed-receipts-grid">
+            ${mcqSub ? `
+              <div class="completed-receipt-item">
+                <span class="completed-receipt-label">✓ MCQ উত্তরপত্র (MCQ ফোল্ডার)</span>
+                <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(mcqSub.fileName)}</code>
+                <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))} ${mcqSub.fileUrl ? `• <a href="${U.escapeHtml(mcqSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
+              </div>
+            ` : ''}
+            ${writtenSub ? `
+              <div class="completed-receipt-item">
+                <span class="completed-receipt-label">✓ Written Single PDF (Written ফোল্ডার)</span>
+                <code style="font-size:0.82rem;word-break:break-all;">${U.escapeHtml(writtenSub.fileName)}</code>
+                <span class="muted" style="font-size:0.8rem;">Submitted: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))} ${writtenSub.fileUrl ? `• <a href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Sample Answer Sheet (নমুনা উত্তরপত্র) Section -->
+        <div class="solution-section-card">
+          <div class="solution-header">
+            <div>
+              <h4>নমুনা উত্তরপত্র (Sample Answer Sheet)</h4>
+              <p class="muted" style="font-size:0.86rem;">আপনার উত্তর যাচাই করার জন্য এই মডেল টেস্টের নমুনা উত্তরপত্র নিচে থেকে দেখতে পারবেন</p>
+            </div>
+            <div class="header-btn-group">
+              ${solutionPreview ? `
+                <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-primary'} btn-sm" id="toggleSolutionPdfBtn">
+                  ${showingSolutionViewer ? 'নমুনা উত্তরপত্র লুকান' : 'নমুনা উত্তরপত্র দেখুন'}
+                </button>
+                ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
+                ${showingSolutionViewer ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুলস্ক্রিন</button>` : ''}
+              ` : '<span class="badge badge-subtle">এখনো যুক্ত হয়নি</span>'}
+            </div>
+          </div>
+
+          ${solutionPreview
+            ? (showingSolutionViewer
+              ? renderPdfContainerHtml(solutionPreview, '')
+              : `<div class="info-note">উপরের <strong>"নমুনা উত্তরপত্র দেখুন"</strong> বাটনে ক্লিক করলে Google Drive থেকে নমুনা উত্তরপত্রের PDF এখানে লোড হবে।</div>`)
+            : `<div class="info-note">এই মডেল টেস্টের নমুনা উত্তরপত্রের Drive লিংক এখনো যুক্ত করা হয়নি। এডমিন যুক্ত করলেই এখান থেকে দেখতে পারবেন।</div>`}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('backToHomeFromDoneBtn').addEventListener('click', exitExamRoom);
+
+    const viewQBtn = document.getElementById('viewQuestionFromDoneBtn');
+    if (viewQBtn) {
+      viewQBtn.addEventListener('click', () => {
+        viewingQuestionAfterComplete = true;
+        renderExamWorkspace(test);
+      });
+    }
+
+    const toggleSolBtn = document.getElementById('toggleSolutionPdfBtn');
+    if (toggleSolBtn) {
+      toggleSolBtn.addEventListener('click', () => {
+        showingSolutionViewer = !showingSolutionViewer;
+        renderExamWorkspace(test);
+      });
+    }
+
+    bindPdfFullscreen();
+  }
+
+  /* ==================== UNIFIED SINGLE-PDF + STRICT ONE-TIME UPLOAD WORKSPACE ==================== */
+
+  function renderExamWorkspace(test) {
+    const state = U.getTestState(test);
+    const subs = mySubmissions[test.id] || {};
+    const hasConsent = consentedTestId === test.id;
+    lastRenderedSignature = `${state.phase}|${Boolean(subs.mcq)}|${Boolean(subs.written)}|${hasConsent}|${viewingQuestionAfterComplete}|${showingSolutionViewer}`;
+
+    updateDualTimerHeader(test, state, subs);
+
+    const workspace = document.getElementById('examWorkspace');
+    const isAdmin = currentUser.role === 'admin';
+
+    // 0. If Written has been submitted -> Dedicated Submission Success & Sample Answer Page!
+    if (subs.written && !viewingQuestionAfterComplete) {
+      renderSubmissionSuccessPage(workspace, test, subs);
+      return;
+    }
+
+    // 1. Upcoming -> Large Countdown View
+    if (state.phase === 'upcoming' && !isAdmin) {
+      workspace.innerHTML = `
+        <div class="card exam-locked-card">
+          <span class="badge badge-accent mb-12">Starts in</span>
+          <h3>${U.escapeHtml(test.title)}</h3>
+          <p>${U.escapeHtml(U.formatShortDateDDMMYY(test.examDate))} (${U.escapeHtml(U.formatWeekdayShort(test.examDate))}) • ${U.escapeHtml(U.formatTimeEn(state.startMs))} – ${U.escapeHtml(U.formatTimeEn(state.examEndMs))}</p>
+          <div id="upcomingBigCountdown" class="big-countdown">${U.formatFullLiveCountdown(state.untilStartMs)}</div>
+          <p class="muted">10:50 AM-এ আসন গ্রহণ এবং 10:55 AM-এ OMR শিটে আপনার রোল নং (<strong>${U.escapeHtml(currentUser.roll || '—')}</strong>) ও সিরিয়াল নং (<strong>${U.escapeHtml(currentUser.serial || '—')}</strong>) পূরণ করে রাখুন। নির্ধারিত সময় হলেই নিয়মাবলিতে সম্মতি দিয়ে প্রশ্নপত্রে প্রবেশ করতে পারবেন।</p>
+        </div>
+      `;
+      return;
+    }
+
+    // 2. Require Rules Consent before viewing PDF
+    if (!hasConsent) {
+      workspace.innerHTML = `
+        <div class="card exam-locked-card">
+          <span class="badge badge-danger mb-12">LIVE NOW</span>
+          <h3>প্রশ্নপত্রে প্রবেশ করতে নিয়মাবলিতে সম্মতি দিন</h3>
+          <p>পরীক্ষার নিয়মাবলি পড়ে সম্মতি প্রদান করলেই প্রশ্নপত্র এবং উত্তরপত্র সাবমিশন অপশন উন্মুক্ত হবে।</p>
+          <button type="button" class="btn btn-live" id="openConsentNowBtn">নিয়মাবলি দেখুন ও সম্মতি দিন →</button>
+        </div>
+      `;
+      document.getElementById('openConsentNowBtn').addEventListener('click', () => openRulesConsentModal(test));
+      return;
+    }
+
+    // 3. Ended & archive disabled
+    if (state.phase === 'ended' && !test.keepViewableAfter && !isAdmin) {
+      workspace.innerHTML = `
+        <div class="card exam-locked-card">
+          <span class="badge badge-subtle mb-12">Ended</span>
+          <h3>এই পরীক্ষার সময় শেষ হয়েছে</h3>
+          <p>নির্ধারিত সময় অতিক্রম হওয়ায় প্রশ্নপত্র ও উত্তরপত্র সাবমিশন বন্ধ করা হয়েছে।</p>
+          <button type="button" class="btn btn-outline" id="backFromEndedBtn">তালিকায় ফিরুন</button>
+        </div>
+      `;
+      document.getElementById('backFromEndedBtn').addEventListener('click', exitExamRoom);
+      return;
+    }
+
+    const pdfUrl = test.questionDriveUrl || test.mcqDriveUrl || '';
+    const previewUrl = U.toDrivePreviewUrl(pdfUrl);
+    const openUrl = U.toDriveOpenUrl(pdfUrl);
+    const mcqSub = subs.mcq || null;
+    const writtenSub = subs.written || null;
+
+    // Strict One-Time Submission + No Grace Time (ends at examEndMs)
+    const canUploadMcq = !mcqSub && (isAdmin || (state.phase === 'mcq' && state.mcqRemainingMs > 0));
+    const writtenUnlocked = Boolean(mcqSub);
+    const canUploadWritten = !writtenSub && writtenUnlocked && (isAdmin || state.phase === 'mcq' || state.phase === 'written');
+
+    const autoMcqName = U.buildSuggestedPdfName(currentUser, test, 'MCQ');
+    const autoWrittenName = U.buildSuggestedPdfName(currentUser, test, 'Written');
+
+    workspace.innerHTML = `
+      ${writtenSub ? `
+        <div class="alert alert-live" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span>আপনার উত্তরপত্র সফলভাবে সাবমিট হয়ে গেছে।</span>
+          <button type="button" class="btn btn-live btn-sm" id="backToSuccessPageBtn">← সফল সাবমিশন ও নমুনা উত্তরপত্র পেজে ফিরুন</button>
+        </div>
+      ` : ''}
+
+      ${state.phase === 'upcoming' && isAdmin ? `<div class="alert alert-warn">এডমিন প্রিভিউ মোড: নির্ধারিত সময়ের আগেই আপনি প্রশ্নপত্র ও আপলোড বক্স দেখতে পাচ্ছেন।</div>` : ''}
+
+      <!-- Unified Question Paper PDF -->
+      <div class="card exam-toolbar">
+        <div class="exam-toolbar-info">
+          <strong>প্রশ্নপত্র (MCQ &amp; Written)</strong>
+          <span class="muted">${U.escapeHtml(U.formatTimeEn(state.startMs))} – ${U.escapeHtml(U.formatTimeEn(state.examEndMs))} (${state.totalExamMin} Min • MCQ ${state.mcqMin}m + Written ${state.writtenMin}m)</span>
+        </div>
+        <div class="exam-toolbar-actions">
+          ${openUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(openUrl)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
+          ${previewUrl ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুলস্ক্রিন</button>` : ''}
+        </div>
+      </div>
+
+      ${renderPdfContainerHtml(previewUrl, 'এই মডেল টেস্টের প্রশ্নপত্রের Google Drive PDF লিংক এখনো যুক্ত করা হয়নি।')}
+
+      <!-- Prominent Sequential Submission Section -->
+      <section class="submission-stack" aria-label="উত্তরপত্র সাবমিশন">
+        <div class="submission-section-heading">
+          <h3>উত্তরপত্র সাবমিশন</h3>
+          <span class="muted">প্রতিটি অংশ কেবল একবারই সাবমিট করা যাবে • ফাইল অটো রিনেইম হয়ে Drive-এ সেভ হবে</span>
+        </div>
+
+        <!-- STEP 1: MCQ SUBMISSION -->
+        <div class="submit-step-card ${mcqSub ? 'step-done' : 'step-active'}">
+          <div class="submit-step-head">
+            <div class="submit-step-title-row">
+              <span class="step-num-pill">${mcqSub ? '✓' : '১'}</span>
+              <div>
+                <h4>MCQ উত্তরপত্র সাবমিশন</h4>
+                <p class="submit-step-desc">Deadline: ${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))} (${state.mcqMin} Min) • Folder: <code>${U.escapeHtml(test.code)} / MCQ</code></p>
+              </div>
+            </div>
+            <span class="badge ${mcqSub ? 'badge-live' : (canUploadMcq ? 'badge-danger' : 'badge-subtle')}">
+              ${mcqSub ? 'Submitted • Locked ✓' : (canUploadMcq ? 'Open (Once Only)' : 'Closed')}
+            </span>
+          </div>
+
+          ${!mcqSub && (state.phase === 'mcq' || (state.phase === 'upcoming' && isAdmin)) ? `
+            <div class="mcq-upload-countdown-bar">
+              <span class="mcq-upload-countdown-label">MCQ Submission Time Left</span>
+              <span class="mcq-upload-countdown-time" id="mcqCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.mcqMin).padStart(2, '0')}:00` : U.formatExamTimer(state.mcqRemainingMs, true)}</span>
+            </div>
+          ` : ''}
+
+          ${mcqSub ? `
+            <div class="upload-receipt">
+              <div>
+                <strong>✓ MCQ উত্তরপত্র সাবমিট সম্পন্ন (একবার সাবমিট হয়ে গেছে — পুনরায় আপলোড বন্ধ)</strong>
+                <div class="upload-receipt-meta">ফাইল: <code>${U.escapeHtml(mcqSub.fileName)}</code> • সময়: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))}</div>
+              </div>
+              ${mcqSub.fileUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(mcqSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}
+            </div>
+          ` : (canUploadMcq ? `
+            <label class="upload-dropzone" id="mcqDropzone" for="mcqFileInput">
+              <input type="file" id="mcqFileInput" accept=".pdf,application/pdf,image/jpeg,image/png" />
+              <div class="upload-icon-circle" id="mcqDropIcon">${UPLOAD_ICON_SVG}</div>
+              <div class="upload-dropzone-cta" id="mcqDropCta">এখানে ক্লিক করে MCQ উত্তরপত্র (PDF / ছবি) সিলেক্ট করুন</div>
+              <div class="upload-dropzone-sub" id="mcqDropSub">আপলোডের সময় ফাইলটি অটো রিনেইম হয়ে Drive-এ সেভ হবে • সর্বোচ্চ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB</div>
+            </label>
+            <div class="upload-action-footer">
+              <span class="muted">Auto-rename: <code>${U.escapeHtml(autoMcqName)}</code></span>
+              <button type="button" class="btn btn-live btn-submit-lg" id="uploadMcqBtn">MCQ উত্তরপত্র সাবমিট করুন</button>
+            </div>
+          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))}-এর পর আর MCQ উত্তরপত্র জমা নেওয়া হয় না।</div>`)}
+        </div>
+
+        <!-- STEP 2: WRITTEN SUBMISSION (Directly underneath Step 1 — LOCKED until MCQ succeeds!) -->
+        <div class="submit-step-card ${writtenSub ? 'step-done' : (writtenUnlocked ? 'step-active' : 'step-locked')}">
+          <div class="submit-step-head">
+            <div class="submit-step-title-row">
+              <span class="step-num-pill">${writtenSub ? '✓' : '২'}</span>
+              <div>
+                <h4>Written উত্তরপত্র (Single PDF) সাবমিশন</h4>
+                <p class="submit-step-desc">Deadline: ${U.escapeHtml(U.formatTimeEn(state.examEndMs))} • Folder: <code>${U.escapeHtml(test.code)} / Written</code></p>
+              </div>
+            </div>
+            <span class="badge ${writtenSub ? 'badge-live' : (writtenUnlocked ? (canUploadWritten ? 'badge-accent' : 'badge-danger') : 'badge-subtle')}">
+              ${writtenSub ? 'Submitted • Locked ✓' : (writtenUnlocked ? (canUploadWritten ? 'Unlocked (Once Only)' : 'Closed') : 'Locked')}
+            </span>
+          </div>
+
+          ${!writtenUnlocked ? `
+            <div class="locked-upload-banner">
+              <div class="lock-icon-box">${LOCK_ICON_SVG}</div>
+              <div>
+                <strong>Written সাবমিশন অপশনটি বর্তমানে লক করা আছে</strong>
+                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ ১ থেকে আপনার MCQ উত্তরপত্র সফলভাবে সাবমিট করলেই কেবল এখানে Written Single PDF সাবমিট করার অপশন আনলক হবে।</div>
+              </div>
+            </div>
+          ` : (writtenSub ? `
+            <div class="upload-receipt">
+              <div>
+                <strong>✓ Written PDF সাবমিট সম্পন্ন (একবার সাবমিট হয়ে গেছে — পুনরায় আপলোড বন্ধ)</strong>
+                <div class="upload-receipt-meta">ফাইল: <code>${U.escapeHtml(writtenSub.fileName)}</code> • সময়: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))}</div>
+              </div>
+              ${writtenSub.fileUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}
+            </div>
+          ` : (canUploadWritten ? `
+            <label class="upload-dropzone" id="writtenDropzone" for="writtenFileInput">
+              <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />
+              <div class="upload-icon-circle" id="writtenDropIcon">${UPLOAD_ICON_SVG}</div>
+              <div class="upload-dropzone-cta" id="writtenDropCta">এখানে ক্লিক করে Written Single PDF সিলেক্ট করুন</div>
+              <div class="upload-dropzone-sub" id="writtenDropSub">সব পাতা ধারাবাহিকভাবে সাজিয়ে একটিমাত্র .pdf দিন • অটো রিনেইম হয়ে Drive-এ সেভ হবে</div>
+            </label>
+            <div class="upload-action-footer">
+              <span class="muted">Auto-rename: <code>${U.escapeHtml(autoWrittenName)}</code></span>
+              <button type="button" class="btn btn-live btn-submit-lg" id="uploadWrittenBtn">Written PDF সাবমিট করুন</button>
+            </div>
+          ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.examEndMs))}-এর পর আর Written খাতা গ্রহণ করা হয় না।</div>`))}
+        </div>
+      </section>
+    `;
+
+    bindPdfFullscreen();
+    bindDropzone('mcqDropzone', 'mcqFileInput', 'mcqDropIcon', 'mcqDropCta', 'mcqDropSub');
+    bindDropzone('writtenDropzone', 'writtenFileInput', 'writtenDropIcon', 'writtenDropCta', 'writtenDropSub');
+
+    const backDoneBtn = document.getElementById('backToSuccessPageBtn');
+    if (backDoneBtn) {
+      backDoneBtn.addEventListener('click', () => {
+        viewingQuestionAfterComplete = false;
+        renderExamWorkspace(test);
+      });
+    }
+
+    const uploadMcqBtn = document.getElementById('uploadMcqBtn');
+    if (uploadMcqBtn) {
+      uploadMcqBtn.addEventListener('click', () => handlePaperUpload(test, 'mcq', 'mcqFileInput', uploadMcqBtn));
+    }
+
+    const uploadWrittenBtn = document.getElementById('uploadWrittenBtn');
+    if (uploadWrittenBtn) {
+      uploadWrittenBtn.addEventListener('click', () => handlePaperUpload(test, 'written', 'writtenFileInput', uploadWrittenBtn));
+    }
+  }
+
+  function bindDropzone(zoneId, inputId, iconId, ctaId, subId) {
+    const zone = document.getElementById(zoneId);
+    const input = document.getElementById(inputId);
+    if (!zone || !input) return;
+
+    const showFileState = (file) => {
+      if (!file) return;
+      zone.classList.add('has-file');
+      document.getElementById(iconId).innerHTML = FILE_CHECK_SVG;
+      document.getElementById(ctaId).textContent = `Selected: ${file.name}`;
+      const sizeStr = file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+      document.getElementById(subId).textContent = `Size: ${sizeStr} • ফাইল বদলাতে চাইলে আবার ক্লিক করুন`;
+    };
+
+    input.addEventListener('change', () => {
+      if (input.files && input.files[0]) showFileState(input.files[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      zone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        zone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      zone.addEventListener(evt, () => zone.classList.remove('is-dragover'));
+    });
+  }
+
+  async function handlePaperUpload(test, part, inputId, btn) {
+    const input = document.getElementById(inputId);
+    const file = input && input.files && input.files[0];
+    if (!file) {
+      U.showToast('প্রথমে আপলোড বক্সে ক্লিক করে আপনার ফাইলটি সিলেক্ট করুন।', 'error');
+      return;
+    }
+
+    const maxBytes = (window.TM_CONFIG.MAX_UPLOAD_MB || 15) * 1024 * 1024;
+    if (file.size > maxBytes) {
+      U.showToast(`ফাইলের সাইজ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB-এর কম হতে হবে।`, 'error');
+      return;
+    }
+
+    if (part === 'written' && !/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      U.showToast('Written অংশের জন্য একটিমাত্র Single PDF (.pdf) ফাইল আপলোড করুন।', 'error');
+      return;
+    }
+
+    const partLabel = part === 'mcq' ? 'MCQ উত্তরপত্র' : 'Written Single PDF';
+    if (!window.confirm(`আপনি কি নিশ্চিতভাবে "${file.name}" ফাইলটি ${partLabel} হিসেবে সাবমিট করতে চান? একবার সাবমিট হয়ে গেলে আর পরিবর্তন করা যাবে না।`)) {
+      return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'আপলোড ও রিনেইম হচ্ছে...';
+
+    try {
+      const base64Data = await U.fileToBase64(file);
+      const res = await Api.submitPaper({
+        testId: test.id,
+        part,
+        fileName: file.name,
+        mimeType: file.type || 'application/pdf',
+        base64Data
+      });
+
+      if (!res || !res.ok) {
+        throw new Error((res && res.error) || 'ফাইল আপলোড ব্যর্থ হয়েছে।');
+      }
+
+      mySubmissions = res.mySubmissions || mySubmissions;
+      if (Array.isArray(res.tests)) allTests = res.tests;
+
+      const freshTest = allTests.find((t) => t.id === test.id) || test;
+
+      if (part === 'mcq') {
+        U.showToast('MCQ উত্তরপত্র অটো রিনেইম হয়ে MCQ ফোল্ডারে সেভ হয়েছে! নিচে Written সাবমিশন আনলক হয়েছে।', 'success');
+      } else {
+        // Written submitted -> Navigate directly to Submission Success & Sample Answer Page!
+        viewingQuestionAfterComplete = false;
+        showingSolutionViewer = false;
+        U.showToast('Written PDF সফলভাবে সাবমিট হয়েছে!', 'success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      renderExamWorkspace(freshTest);
+    } catch (err) {
+      U.showToast(err.message || 'আপলোড করতে সমস্যা হয়েছে।', 'error');
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+
+  function renderPdfContainerHtml(previewUrl, emptyMsg) {
+    if (!previewUrl) {
+      return `
+        <div class="card exam-locked-card">
+          <h3>ফাইল এখনো যুক্ত করা হয়নি</h3>
+          <p>${U.escapeHtml(emptyMsg)}</p>
+        </div>
+      `;
+    }
+    return `
+      <div id="pdfFrameWrap" class="pdf-frame-wrap">
+        <button type="button" id="closeFullscreenPdfBtn" class="btn btn-primary btn-sm pdf-fullscreen-close hidden">
+          ফুলস্ক্রিন বন্ধ করুন ×
+        </button>
+        <iframe class="pdf-iframe" src="${U.escapeHtml(previewUrl)}" allow="autoplay" title="PDF Viewer"></iframe>
+      </div>
+    `;
+  }
+
+  function bindPdfFullscreen() {
+    const toggleBtn = document.getElementById('toggleFullscreenPdfBtn');
+    const closeBtn = document.getElementById('closeFullscreenPdfBtn');
+    const wrap = document.getElementById('pdfFrameWrap');
+    if (!toggleBtn || !wrap) return;
+
+    const setFs = (on) => {
+      wrap.classList.toggle('is-fullscreen', on);
+      if (closeBtn) closeBtn.classList.toggle('hidden', !on);
+      document.body.style.overflow = on ? 'hidden' : '';
+    };
+
+    toggleBtn.addEventListener('click', () => setFs(true));
+    if (closeBtn) closeBtn.addEventListener('click', () => setFs(false));
+  }
+
+  return {
+    init,
+    updateData,
+    stopTicker,
+    openExamRoom
+  };
+})();

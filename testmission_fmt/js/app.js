@@ -1,0 +1,222 @@
+/**
+ * Main Application Entry Point
+ * Manages Login, Session Persistence, Role Routing (Admin vs Student), and Admin Preview Mode.
+ */
+(function () {
+  const U = window.TMUtils;
+  const Api = window.TMApi;
+
+  let currentUser = null;
+  let currentSettings = {};
+  let currentTests = [];
+  let currentMySubmissions = {};
+  let adminPreviewingStudent = false;
+
+  document.addEventListener('DOMContentLoaded', bootstrap);
+
+  async function bootstrap() {
+    bindGlobalEvents();
+    updateDemoIndicators();
+
+    const session = Api.getSession();
+    if (!session || !session.auth) {
+      showLogin();
+      return;
+    }
+
+    try {
+      const isAdmin = session.user && session.user.role === 'admin';
+      const res = isAdmin ? await Api.getAdminData() : await Api.getDashboard();
+      if (!res.ok) {
+        Api.clearSession();
+        showLogin();
+        return;
+      }
+      enterPortal(res);
+    } catch {
+      Api.clearSession();
+      showLogin();
+    }
+  }
+
+  function bindGlobalEvents() {
+    document.getElementById('loginForm').addEventListener('submit', handleLoginSubmit);
+
+    const passInput = document.getElementById('loginPassword');
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    toggleBtn.addEventListener('click', () => {
+      const isPass = passInput.type === 'password';
+      passInput.type = isPass ? 'text' : 'password';
+      toggleBtn.textContent = isPass ? 'লুকান' : 'দেখুন';
+    });
+
+    document.querySelectorAll('[data-fill-user]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('loginUsername').value = chip.dataset.fillUser;
+        document.getElementById('loginPassword').value = chip.dataset.fillPass;
+        document.getElementById('loginUsername').focus();
+      });
+    });
+
+    // Universal modal close handlers (works for both Students and Admins)
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.closeModal);
+        if (target) target.classList.add('hidden');
+      });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      window.TMStudent.stopTicker();
+      Api.clearSession();
+      currentUser = null;
+      adminPreviewingStudent = false;
+      document.getElementById('loginPassword').value = '';
+      showLogin();
+      U.showToast('সফলভাবে লগআউট হয়েছে।');
+    });
+
+    document.getElementById('switchRoleViewBtn').addEventListener('click', () => {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      adminPreviewingStudent = !adminPreviewingStudent;
+      applyRoleView();
+    });
+  }
+
+  function updateDemoIndicators() {
+    const demo = Api.isDemoMode();
+    document.getElementById('demoNotice').classList.toggle('hidden', !demo);
+    document.getElementById('headerModeBadge').classList.toggle('hidden', !demo);
+  }
+
+  function showLogin() {
+    document.getElementById('bootLoader').classList.add('hidden');
+    document.getElementById('portalView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('loginError').classList.add('hidden');
+  }
+
+  async function handleLoginSubmit(e) {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginSubmitBtn');
+
+    errEl.classList.add('hidden');
+    if (!username || !password) {
+      errEl.textContent = 'অনুগ্রহ করে ইউজারনেইম এবং পাসওয়ার্ড দিন।';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'যাচাই করা হচ্ছে...';
+
+    try {
+      const loginRes = await Api.login(username, password);
+      if (!loginRes.ok) {
+        throw new Error(loginRes.error || 'লগইন ব্যর্থ হয়েছে।');
+      }
+
+      Api.saveSession({ username, password }, loginRes.user);
+
+      if (loginRes.user.role === 'admin') {
+        const adminRes = await Api.getAdminData();
+        if (adminRes.ok) {
+          enterPortal(adminRes);
+          return;
+        }
+      }
+      enterPortal(loginRes);
+    } catch (err) {
+      errEl.textContent = err.message || 'সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট বা API URL পরীক্ষা করুন।';
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'লগইন করুন';
+    }
+  }
+
+  function enterPortal(data) {
+    currentUser = data.user;
+    currentSettings = data.settings || {};
+    currentTests = data.tests || [];
+    currentMySubmissions = data.mySubmissions || {};
+    adminPreviewingStudent = false;
+
+    applyBrandSettings(currentSettings);
+    updateHeaderUserInfo(currentUser);
+
+    document.getElementById('bootLoader').classList.add('hidden');
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('portalView').classList.remove('hidden');
+
+    if (currentUser.role === 'admin') {
+      window.TMAdmin.init(data, {
+        onDataChanged: ({ tests, settings }) => {
+          currentTests = tests;
+          currentSettings = settings;
+          applyBrandSettings(currentSettings);
+          window.TMStudent.updateData(currentUser, currentSettings, currentTests, currentMySubmissions);
+        },
+        onPreviewTest: (testId) => {
+          adminPreviewingStudent = true;
+          applyRoleView();
+          window.TMStudent.openExamRoom(testId);
+        }
+      });
+    }
+
+    window.TMStudent.init(currentUser, currentSettings, currentTests, currentMySubmissions);
+    applyRoleView();
+  }
+
+  function applyBrandSettings(settings) {
+    const title = (settings && settings.courseTitle) || 'TestMission DU B Final Model Test';
+    const sub = (settings && settings.subtitle) || '(ProjectConsistency × Finishers byTanvirTarif)';
+    document.title = title;
+    document.getElementById('loginCourseTitle').textContent = title;
+    document.getElementById('loginCourseSubtitle').textContent = sub;
+    document.getElementById('headerCourseTitle').textContent = title;
+    document.getElementById('headerCourseSubtitle').textContent = sub;
+  }
+
+  function updateHeaderUserInfo(user) {
+    document.getElementById('userPillName').textContent = user.name || user.username;
+    document.getElementById('userPillMeta').textContent =
+      user.role === 'admin'
+        ? 'ADMIN'
+        : [user.roll ? `Roll: ${user.roll}` : '', user.serial ? `SL: ${user.serial}` : ''].filter(Boolean).join(' • ') || user.username;
+  }
+
+  function applyRoleView() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const switchBtn = document.getElementById('switchRoleViewBtn');
+    const adminArea = document.getElementById('adminArea');
+    const studentArea = document.getElementById('studentArea');
+
+    if (isAdmin) {
+      switchBtn.classList.remove('hidden');
+      if (adminPreviewingStudent) {
+        switchBtn.textContent = '← এডমিন প্যানেলে ফিরুন';
+        adminArea.classList.add('hidden');
+        studentArea.classList.remove('hidden');
+        window.TMStudent.updateData(currentUser, currentSettings, currentTests, currentMySubmissions);
+      } else {
+        switchBtn.textContent = 'স্টুডেন্ট প্রিভিউ';
+        studentArea.classList.add('hidden');
+        adminArea.classList.remove('hidden');
+      }
+    } else {
+      switchBtn.classList.add('hidden');
+      adminArea.classList.add('hidden');
+      studentArea.classList.remove('hidden');
+    }
+  }
+})();
