@@ -41,7 +41,8 @@ window.TMStudent = (function () {
     </svg>
   `;
 
-  const WARNING_MILESTONES_MIN = [30, 15, 5];
+  const MCQ_WARNING_MILESTONES_MIN = [30, 15, 5];
+  const WRITTEN_WARNING_MILESTONES_MIN = [30, 15, 10, 5];
 
   let currentUser = null;
   let currentSettings = {};
@@ -189,10 +190,18 @@ window.TMStudent = (function () {
     linksEl.innerHTML = links.join('');
 
     const strip = document.getElementById('studentIdStrip');
+    const displayName = currentUser.name || currentUser.username || 'Student';
+    const initials = displayName.trim().slice(0, 1).toUpperCase();
     strip.innerHTML = `
-      <strong>${U.escapeHtml(currentUser.name || currentUser.username)}</strong>
-      ${currentUser.roll ? `<span class="compact-id-chip">Roll: ${U.escapeHtml(currentUser.roll)}</span>` : ''}
-      ${currentUser.serial ? `<span class="compact-id-chip">SL: ${U.escapeHtml(currentUser.serial)}</span>` : ''}
+      <span class="student-avatar-circle" aria-hidden="true">${U.escapeHtml(initials)}</span>
+      <div class="student-profile-info">
+        <span class="student-profile-name">${U.escapeHtml(displayName)}</span>
+        <div class="student-profile-badges">
+          ${currentUser.roll ? `<span class="student-id-pill">Roll: ${U.escapeHtml(currentUser.roll)}</span>` : ''}
+          ${currentUser.serial ? `<span class="student-id-pill pill-serial">Serial: ${U.escapeHtml(currentUser.serial)}</span>` : ''}
+          ${!currentUser.roll && !currentUser.serial ? `<span class="student-id-pill">${U.escapeHtml(currentUser.username)}</span>` : ''}
+        </div>
+      </div>
     `;
   }
 
@@ -253,8 +262,8 @@ window.TMStudent = (function () {
 
       return `
         <div class="exam-row ${isDuExam ? 'is-du-exam' : ''} ${isLive ? 'is-live' : ''}" data-exam-row="${U.escapeHtml(test.id)}">
-          <div class="exam-row-main">
-            <span class="exam-row-code">${U.escapeHtml(test.code || 'FMT')}</span>
+          <div class="exam-row-code-tile">${U.escapeHtml(test.code || 'FMT')}</div>
+          <div class="exam-row-content">
             <div class="exam-row-info">
               <span class="exam-row-name">${U.escapeHtml(test.title)}</span>
               <span class="exam-row-schedule">
@@ -265,13 +274,13 @@ window.TMStudent = (function () {
                 <span>${U.escapeHtml(timeRange)}</span>
               </span>
             </div>
-          </div>
 
-          <div class="exam-row-right">
-            <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownText(state)}</span>
-            ${isDuExam
-              ? '<span class="du-exam-tag">DU Exam</span>'
-              : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}" ${disabledEnded ? 'disabled' : ''}>Enter</button>`}
+            <div class="exam-row-right">
+              <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownText(state)}</span>
+              ${isDuExam
+                ? '<span class="du-exam-tag">DU Exam</span>'
+                : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}" ${disabledEnded ? 'disabled' : ''}>Enter</button>`}
+            </div>
           </div>
         </div>
       `;
@@ -533,19 +542,27 @@ window.TMStudent = (function () {
     const msgEl = document.getElementById('timeWarningMessage');
 
     if (part === 'mcq') {
-      badgeEl.textContent = `MCQ WARNING • ${minutesLeft} MIN LEFT`;
-      titleEl.textContent = `MCQ অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
       if (minutesLeft === 5) {
-        msgEl.textContent = 'শেষ ৫ মিনিট! এখনই পূরণকৃত OMR শিটের স্পষ্ট ছবি/PDF তৈরি করে নিচের ধাপ ১ থেকে সাবমিট সম্পন্ন করুন। সময় শেষ হলে আর জমা নেওয়া হবে না।';
+        badgeEl.textContent = 'FINAL WARNING • MCQ 5 MIN LEFT';
+        titleEl.textContent = 'MCQ-এর আর মাত্র ৫ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন। নির্ধারিত সময় শেষ হলে আর MCQ উত্তরপত্র জমা নেওয়া হবে না।';
       } else {
+        badgeEl.textContent = `MCQ WARNING • ${minutesLeft} MIN LEFT`;
+        titleEl.textContent = `MCQ অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
         msgEl.textContent = `আপনার MCQ উত্তরপত্র সাবমিট করার জন্য আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। সময়মতো OMR পূরণ ও আপলোডের প্রস্তুতি নিন।`;
       }
     } else {
-      badgeEl.textContent = `WRITTEN WARNING • ${minutesLeft} MIN LEFT`;
-      titleEl.textContent = `Written অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
-      if (minutesLeft === 5) {
-        msgEl.textContent = 'পরীক্ষা শেষ হতে আর মাত্র ৫ মিনিট বাকি! দ্রুত Written OMR ও খাতার পাতাগুলো ধারাবাহিকতা ঠিক রেখে Single PDF তৈরি করে সাবমিট করুন।';
+      if (minutesLeft === 10) {
+        badgeEl.textContent = 'FINAL WARNING • WRITTEN 10 MIN LEFT';
+        titleEl.textContent = 'Written-এর আর মাত্র ১০ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন। সব পাতা ধারাবাহিকতা ঠিক রেখে একটিমাত্র Single PDF তৈরি করে সাবমিট করুন।';
+      } else if (minutesLeft === 5) {
+        badgeEl.textContent = 'URGENT • WRITTEN 5 MIN LEFT';
+        titleEl.textContent = 'আর মাত্র ৫ মিনিট বাকি!';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন এবং দ্রুত Written Single PDF সাবমিট সম্পন্ন করুন।';
       } else {
+        badgeEl.textContent = `WRITTEN WARNING • ${minutesLeft} MIN LEFT`;
+        titleEl.textContent = `Written অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
         msgEl.textContent = `পরীক্ষা শেষ হতে আর মাত্র ${minutesLeft} মিনিট সময় বাকি আছে। লেখা গুছিয়ে সময়মতো Single PDF আপলোড নিশ্চিত করুন।`;
       }
     }
@@ -558,11 +575,10 @@ window.TMStudent = (function () {
     const currMcqSec = Math.ceil(state.mcqRemainingMs / 1000);
     const currTotalSec = Math.ceil(state.totalExamRemainingMs / 1000);
 
-    // Only fire warnings during active live exam while student is inside consented exam room and hasn't submitted Written
     if (consentedTestId === test.id && !subs.written && (state.phase === 'mcq' || state.phase === 'written')) {
-      // 1. MCQ Warnings: 30 min, 15 min, 5 min (only if MCQ not yet submitted & mcqDuration > milestone)
+      // 1. MCQ Warnings: 30 min, 15 min, and 5 min (Final Warning)
       if (!subs.mcq && state.phase === 'mcq' && prevMcqRemSec !== null) {
-        for (const m of WARNING_MILESTONES_MIN) {
+        for (const m of MCQ_WARNING_MILESTONES_MIN) {
           const threshold = m * 60;
           const key = `mcq-${m}`;
           if (state.mcqMin > m && !shownWarnings.has(key) && prevMcqRemSec > threshold && currMcqSec <= threshold) {
@@ -573,9 +589,9 @@ window.TMStudent = (function () {
         }
       }
 
-      // 2. Written Warnings: 30 min, 15 min, 5 min (once MCQ is submitted OR during Written phase)
+      // 2. Written Warnings: 30 min, 15 min, 10 min (Final Warning), and 5 min
       if ((subs.mcq || state.phase === 'written') && prevTotalRemSec !== null) {
-        for (const m of WARNING_MILESTONES_MIN) {
+        for (const m of WRITTEN_WARNING_MILESTONES_MIN) {
           const threshold = m * 60;
           const key = `written-${m}`;
           if (state.totalExamMin > m && !shownWarnings.has(key) && prevTotalRemSec > threshold && currTotalSec <= threshold) {
@@ -613,6 +629,13 @@ window.TMStudent = (function () {
         : U.formatExamTimer(state.mcqRemainingMs, true);
     }
 
+    const writtenCardTimer = document.getElementById('writtenCardLiveTimer');
+    if (writtenCardTimer) {
+      writtenCardTimer.textContent = state.phase === 'upcoming'
+        ? `${String(state.writtenMin).padStart(2, '0')}:00`
+        : U.formatExamTimer(state.totalExamRemainingMs, true);
+    }
+
     if (lastRenderedSignature && lastRenderedSignature !== sig) {
       const prevPhase = lastRenderedSignature.split('|')[0];
       if (prevPhase === 'upcoming' && state.phase !== 'upcoming') {
@@ -636,7 +659,7 @@ window.TMStudent = (function () {
     const alertBox = document.getElementById('examAlertBox');
 
     totalBox.className = 'exam-timer-box';
-    mcqBox.className = 'exam-timer-box';
+    mcqBox.className = 'exam-timer-box exam-timer-sub';
     fill.className = 'exam-progress-fill';
     alertBox.className = 'alert hidden';
 
@@ -645,7 +668,7 @@ window.TMStudent = (function () {
       totalVal.textContent = 'Submitted ✓';
       totalBox.classList.add('timer-live');
 
-      mcqLabel.textContent = 'MCQ Status';
+      mcqLabel.textContent = 'Written Status';
       mcqVal.textContent = 'Submitted ✓';
       mcqBox.classList.add('timer-live');
       fill.style.width = '100%';
@@ -667,40 +690,37 @@ window.TMStudent = (function () {
       const pct = Math.min(100, Math.max(0, (elapsedTotal / state.totalExamDurationMs) * 100));
       fill.style.width = `${pct.toFixed(1)}%`;
 
+      // Top box: Main Total Exam Countdown (Red)
       totalLabel.textContent = 'Time Left';
       totalVal.textContent = U.formatExamTimer(state.totalExamRemainingMs, true);
       totalBox.classList.add('timer-danger');
       fill.classList.add('danger');
 
-      if (subs.mcq) {
-        mcqLabel.textContent = 'MCQ Status';
-        mcqVal.textContent = 'Submitted ✓';
-        mcqBox.classList.add('timer-live');
-      } else if (state.mcqRemainingMs > 0) {
-        mcqLabel.textContent = 'MCQ Left';
+      // Directly underneath: MCQ Countdown -> Automatically switches to Written Countdown once MCQ is submitted or MCQ time ends!
+      if (!subs.mcq && state.mcqRemainingMs > 0) {
+        mcqLabel.textContent = 'MCQ Time Left';
         mcqVal.textContent = U.formatExamTimer(state.mcqRemainingMs, true);
         mcqBox.classList.add('timer-danger');
         if (state.mcqRemainingMs <= 5 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
-          alertBox.textContent = 'MCQ শেষ হওয়ার ৫ মিনিটের কম বাকি! এখনই OMR ফাইল ধাপ ১-এ আপলোড করে সাবমিট করুন।';
+          alertBox.textContent = 'MCQ-এর ৫ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
         }
       } else {
-        mcqLabel.textContent = 'MCQ Ended';
-        mcqVal.textContent = '00:00';
+        mcqLabel.textContent = 'Written Time Left';
+        mcqVal.textContent = U.formatExamTimer(state.totalExamRemainingMs, true);
         mcqBox.classList.add('timer-danger');
-      }
-
-      if (!alertBox.textContent && subs.mcq && !subs.written && state.totalExamRemainingMs <= 5 * 60 * 1000) {
-        alertBox.className = 'alert alert-danger';
-        alertBox.textContent = 'পরীক্ষা শেষ হতে ৫ মিনিটের কম বাকি! এখনই Single PDF তৈরি করে Written সাবমিট করুন।';
+        if (state.totalExamRemainingMs <= 10 * 60 * 1000) {
+          alertBox.className = 'alert alert-danger';
+          alertBox.textContent = 'Written-এর ১০ মিনিটের কম বাকি! এখনই লেখা বন্ধ করে পিডিএফ আপলোড প্রক্রিয়া শুরু করুন।';
+        }
       }
       return;
     }
 
     totalLabel.textContent = 'Exam Ended';
     totalVal.textContent = '00:00';
-    mcqLabel.textContent = 'MCQ Status';
-    mcqVal.textContent = subs.mcq ? 'Submitted ✓' : 'Ended';
+    mcqLabel.textContent = subs.mcq ? 'Written Ended' : 'MCQ Ended';
+    mcqVal.textContent = '00:00';
     fill.style.width = '100%';
   }
 
@@ -980,6 +1000,10 @@ window.TMStudent = (function () {
               ${writtenSub.fileUrl ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(writtenSub.fileUrl)}" target="_blank" rel="noopener">ফাইল দেখুন ↗</a>` : ''}
             </div>
           ` : (canUploadWritten ? `
+            <div class="mcq-upload-countdown-bar">
+              <span class="mcq-upload-countdown-label">Written Submission Time Left</span>
+              <span class="mcq-upload-countdown-time" id="writtenCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.writtenMin).padStart(2, '0')}:00` : U.formatExamTimer(state.totalExamRemainingMs, true)}</span>
+            </div>
             <label class="upload-dropzone" id="writtenDropzone" for="writtenFileInput">
               <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />
               <div class="upload-icon-circle" id="writtenDropIcon">${UPLOAD_ICON_SVG}</div>

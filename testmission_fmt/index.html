@@ -22,10 +22,11 @@
     <main id="loginView" class="login-page hidden">
       <div class="login-container">
         <div class="brand-header">
-          <div class="brand-mark" aria-hidden="true">TM</div>
-          <div>
-            <h1 id="loginCourseTitle" class="brand-title">TestMission DU B Final Model Test</h1>
-            <p id="loginCourseSubtitle" class="brand-subtitle">(ProjectConsistency × Finishers byTanvirTarif)</p>
+          <div class="brand-mark brand-mark-emoji" aria-hidden="true">🎯</div>
+          <div class="brand-stack">
+            <h1 id="loginCourseTitle" class="brand-title">TestMission</h1>
+            <p class="brand-portal-sub">DU B Final Model Test Portal</p>
+            <p id="loginCourseSubtitle" class="brand-credit">ProjectConsistency × Finishers byTanvirTarif</p>
           </div>
         </div>
 
@@ -78,13 +79,16 @@
       <header class="topbar">
         <div class="container topbar-inner">
           <div class="topbar-brand">
-            <span class="brand-mark brand-mark-sm" aria-hidden="true">TM</span>
+            <span class="brand-mark brand-mark-sm brand-mark-emoji" aria-hidden="true">🎯</span>
             <div class="topbar-titles">
               <div class="topbar-title-stack">
-                <span id="headerCourseTitle" class="topbar-title">TestMission DU B Final Model Test</span>
-                <span id="headerCourseSubtitle" class="topbar-sub">(ProjectConsistency × Finishers byTanvirTarif)</span>
+                <div class="topbar-title-line">
+                  <span id="headerCourseTitle" class="topbar-title">TestMission</span>
+                  <span id="headerModeBadge" class="badge badge-subtle hidden">Demo</span>
+                </div>
+                <span class="topbar-portal-sub">DU B Final Model Test Portal</span>
+                <span id="headerCourseSubtitle" class="topbar-sub">ProjectConsistency × Finishers byTanvirTarif</span>
               </div>
-              <span id="headerModeBadge" class="badge badge-subtle hidden">Demo</span>
             </div>
           </div>
 
@@ -101,12 +105,27 @@
 
       <!-- Student Portal Area -->
       <section id="studentArea" class="hidden">
-        <!-- Student Dashboard: Clean Notice + Highlighted Rules Popup Button + Spotlight + Single-Row List -->
+        <!-- Student Dashboard: Notice + Highlighted Student Profile + Spotlight + Single-Row Cards + Rules at Bottom -->
         <main id="studentTestsView" class="container main-content dashboard-narrow">
           <div id="studentNoticeBanner" class="notice-banner hidden"></div>
 
-          <!-- Highlighted Rules & Guidelines Popup Trigger right below Notice -->
-          <button type="button" id="openRulesPopupBtn" class="rules-callout-bar">
+          <!-- Highlighted Student Name & Roll Card -->
+          <div class="student-profile-card">
+            <div id="studentIdStrip" class="student-profile-left"></div>
+            <div class="quick-links" id="studentQuickLinks"></div>
+          </div>
+
+          <!-- Closest / Live Exam Spotlight -->
+          <div id="nextExamSpotlight" class="hidden"></div>
+
+          <!-- Unified Single-Row Exam Routine List -->
+          <div class="list-header-bar">
+            <h2>পরীক্ষার তালিকা ও সময়সূচি</h2>
+          </div>
+          <div id="examRoutineList" class="routine-rows-list"></div>
+
+          <!-- Highlighted Rules & Guidelines Popup Trigger moved to Bottom of Dashboard -->
+          <button type="button" id="openRulesPopupBtn" class="rules-callout-bar rules-callout-bottom">
             <div class="rules-callout-left">
               <span class="rules-callout-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -124,20 +143,6 @@
             </div>
             <span class="rules-callout-action">নিয়মাবলি দেখুন →</span>
           </button>
-
-          <div class="student-compact-bar">
-            <div id="studentIdStrip" class="compact-id-group"></div>
-            <div class="quick-links" id="studentQuickLinks"></div>
-          </div>
-
-          <!-- Closest / Live Exam Spotlight -->
-          <div id="nextExamSpotlight" class="hidden"></div>
-
-          <!-- Unified Single-Row Exam Routine List -->
-          <div class="list-header-bar">
-            <h2>পরীক্ষার তালিকা ও সময়সূচি</h2>
-          </div>
-          <div id="examRoutineList" class="routine-rows-list"></div>
         </main>
 
         <!-- Student Exam Room View (Unified Single PDF + Sequential MCQ -> Written Upload) -->
@@ -145,20 +150,20 @@
           <div class="exam-sticky-bar">
             <div class="container exam-bar-inner">
               <div class="exam-bar-left">
-                <button type="button" id="exitExamBtn" class="btn btn-ghost btn-sm">← তালিকা</button>
+                <button type="button" id="exitExamBtn" class="btn btn-back-visible btn-sm">← তালিকা</button>
                 <div class="exam-bar-title-group">
                   <span id="examRoomCode" class="code-tag">FMT 01</span>
                   <h2 id="examRoomTitle" class="exam-bar-title">Final Model Test 01</h2>
                 </div>
               </div>
 
-              <!-- Dual Timers: Time Left (90m, Red when live) + MCQ Left (45m) -->
-              <div class="dual-timer-group" id="dualTimerGroup">
+              <!-- Stacked Dual Timers: Main Total Time Left on top, MCQ -> Written Countdown directly underneath -->
+              <div class="stacked-timer-group" id="dualTimerGroup">
                 <div class="exam-timer-box" id="totalTimerBox">
                   <span id="totalTimerLabel" class="timer-label">Time Left</span>
                   <span id="totalTimerValue" class="timer-value">90:00</span>
                 </div>
-                <div class="exam-timer-box" id="mcqTimerBox">
+                <div class="exam-timer-box exam-timer-sub" id="mcqTimerBox">
                   <span id="mcqTimerLabel" class="timer-label">MCQ Left</span>
                   <span id="mcqTimerValue" class="timer-value">45:00</span>
                 </div>

@@ -178,13 +178,13 @@
   }
 
   function applyBrandSettings(settings) {
-    const title = (settings && settings.courseTitle) || 'TestMission DU B Final Model Test';
-    const sub = (settings && settings.subtitle) || '(ProjectConsistency × Finishers byTanvirTarif)';
-    document.title = title;
-    document.getElementById('loginCourseTitle').textContent = title;
-    document.getElementById('loginCourseSubtitle').textContent = sub;
-    document.getElementById('headerCourseTitle').textContent = title;
-    document.getElementById('headerCourseSubtitle').textContent = sub;
+    const rawSub = (settings && settings.subtitle) || 'ProjectConsistency × Finishers byTanvirTarif';
+    const cleanCredit = rawSub.replace(/^\((.*)\)$/, '$1').trim() || 'ProjectConsistency × Finishers byTanvirTarif';
+    document.title = 'TestMission — DU B Final Model Test Portal';
+    document.getElementById('loginCourseTitle').textContent = 'TestMission';
+    document.getElementById('loginCourseSubtitle').textContent = cleanCredit;
+    document.getElementById('headerCourseTitle').textContent = 'TestMission';
+    document.getElementById('headerCourseSubtitle').textContent = cleanCredit;
   }
 
   function updateHeaderUserInfo(user) {

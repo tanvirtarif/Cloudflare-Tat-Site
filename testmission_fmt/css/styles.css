@@ -216,6 +216,22 @@ code {
   color: var(--text);
 }
 
+/* High-visibility Back Button inside Exam Room */
+.btn-back-visible {
+  background: var(--accent-tint);
+  color: var(--accent);
+  border: 1.5px solid #b8c9e0;
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 38px;
+}
+
+.btn-back-visible:hover:not(:disabled) {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
 .btn-danger-outline {
   background: var(--surface);
   color: var(--danger);
@@ -287,14 +303,14 @@ code {
 }
 
 .code-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-numeric);
   font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--accent);
   background: var(--accent-tint);
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 3px 8px;
+  border-radius: 5px;
 }
 
 /* Alerts */
@@ -440,36 +456,60 @@ textarea:focus {
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
   background: var(--accent);
   color: #ffffff;
-  font-family: var(--font-mono);
-  font-weight: 600;
+  font-family: var(--font-numeric);
+  font-weight: 700;
   font-size: 1rem;
-  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+.brand-mark-emoji {
+  background: #ffffff;
+  border: 1.5px solid var(--border-strong);
+  font-size: 1.45rem;
+  line-height: 1;
+  box-shadow: var(--shadow-xs);
+}
+
 .brand-mark-sm {
-  width: 32px;
-  height: 32px;
-  font-size: 0.78rem;
-  border-radius: 7px;
+  width: 38px;
+  height: 38px;
+  font-size: 1.18rem;
+  border-radius: 8px;
+}
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
 }
 
 .brand-title {
-  font-size: 1.18rem;
+  font-family: var(--font-numeric);
+  font-size: 1.32rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
-.brand-subtitle {
-  font-size: 0.88rem;
+.brand-portal-sub {
+  font-family: var(--font-numeric);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 1px;
+}
+
+.brand-credit {
+  font-family: var(--font-numeric);
+  font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -553,7 +593,9 @@ textarea:focus {
 }
 
 .topbar-inner {
-  min-height: 58px;
+  min-height: 66px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -578,19 +620,37 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.2;
+  line-height: 1.22;
+}
+
+.topbar-title-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .topbar-title {
+  font-family: var(--font-numeric);
   font-weight: 700;
-  font-size: 0.96rem;
+  font-size: 1.02rem;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.topbar-portal-sub {
+  font-family: var(--font-numeric);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .topbar-sub {
-  font-size: 0.72rem;
+  font-family: var(--font-numeric);
+  font-size: 0.69rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -885,43 +945,90 @@ textarea:focus {
   flex-shrink: 0;
 }
 
-/* ==================== ULTRA-CLEAN SINGLE-ROW DASHBOARD ==================== */
-.dashboard-narrow {
-  max-width: 920px;
+.rules-callout-bottom {
+  margin-top: 26px;
+  margin-bottom: 0;
 }
 
-.student-compact-bar {
+/* ==================== HIGHLIGHTED STUDENT PROFILE CARD ==================== */
+.dashboard-narrow {
+  max-width: 940px;
+}
+
+.student-profile-card {
+  background: var(--surface);
+  border: 1px solid #d4d9e2;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
 }
 
-.compact-id-group {
+.student-profile-left {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
+  gap: 14px;
+  min-width: 0;
 }
 
-.compact-id-group strong {
+.student-avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-numeric);
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.student-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.student-profile-name {
+  font-size: 1.12rem;
+  font-weight: 700;
   color: var(--text);
+  line-height: 1.2;
 }
 
-.compact-id-chip {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
+.student-profile-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.student-id-pill {
+  font-family: var(--font-numeric);
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--accent);
   background: var(--accent-tint);
-  padding: 2px 8px;
-  border-radius: 4px;
+  border: 1px solid #cad8ea;
+  padding: 3px 10px;
+  border-radius: 5px;
+  letter-spacing: 0.01em;
+}
+
+.student-id-pill.pill-serial {
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
 }
 
 /* Next / Live Closest Exam Spotlight (Flat institutional style, zero gradients) */
@@ -1040,94 +1147,107 @@ textarea:focus {
   color: var(--text-secondary);
 }
 
-/* Single-Row Chronological List (ALWAYS 1 item per row on every viewport) */
+/* Single-Row Chronological Exam Cards (Full-height Square Left Code Tile + High Visibility) */
 .routine-rows-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .exam-row {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid #d5d5cc;
   border-radius: var(--radius);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  box-shadow: 0 2px 6px rgba(20, 20, 18, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.exam-row:hover {
+  border-color: #b5b5aa;
+  box-shadow: 0 4px 12px rgba(20, 20, 18, 0.08);
+}
+
+.exam-row.is-live {
+  border: 1.5px solid var(--danger-border);
+  box-shadow: 0 2px 10px rgba(185, 28, 28, 0.08);
+}
+
+/* Distinct warm parchment tone for DU Main Admission Exams */
+.exam-row.is-du-exam {
+  background: #fbf8f1;
+  border-color: #dec8a4;
+}
+
+.exam-row.is-du-exam:hover {
+  border-color: #c8ab7b;
+}
+
+/* Full-height Square Left Code Tile (clean simple Inter font) */
+.exam-row-code-tile {
+  width: 86px;
+  min-height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 8px;
+  background: var(--accent-tint);
+  border-right: 1px solid #d3dfee;
+  color: var(--accent);
+  font-family: var(--font-numeric);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.exam-row.is-du-exam .exam-row-code-tile {
+  background: #f3e6ce;
+  border-right-color: #e0c9a0;
+  color: #7c4d12;
+}
+
+.exam-row.is-live .exam-row-code-tile {
+  background: var(--danger-bg);
+  border-right-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.exam-row-content {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 13px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.exam-row:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-xs);
-}
-
-.exam-row.is-live {
-  border-color: var(--danger-border);
-  border-left: 3.5px solid var(--danger);
-  background: #ffffff;
-}
-
-/* Distinct calm academic amber/cream tone for DU Main Admission Exams */
-.exam-row.is-du-exam {
-  background: #fbf8f1;
-  border-color: #e6d7bd;
-  border-left: 3.5px solid #9a6b2f;
-}
-
-.exam-row.is-du-exam:hover {
-  border-color: #d6c09a;
-}
-
-.exam-row-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.exam-row-code {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  min-width: 66px;
-  text-align: center;
-  padding: 4px 8px;
-  border-radius: 5px;
-  background: var(--accent-tint);
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.exam-row.is-du-exam .exam-row-code {
-  background: #f2e5ce;
-  color: #7c4d12;
-}
-
-.exam-row.is-live .exam-row-code {
-  background: var(--live-bg);
-  color: var(--live);
 }
 
 .exam-row-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 3px;
 }
 
 .exam-row-name {
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 1.04rem;
+  font-weight: 700;
   color: var(--text);
   line-height: 1.3;
 }
 
 .exam-row-schedule {
-  font-size: 0.83rem;
-  color: var(--text-muted);
+  font-family: var(--font-numeric);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1145,18 +1265,39 @@ textarea:focus {
   font-family: var(--font-numeric);
   font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
-  text-align: right;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  border-radius: 6px;
+  min-width: 144px;
+  text-align: center;
   white-space: nowrap;
 }
 
 .exam-row.is-live .exam-row-cd {
   color: var(--danger);
   background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
-  padding: 3px 9px;
-  border-radius: 5px;
+  border-color: var(--danger-border);
+}
+
+.exam-row.is-du-exam .exam-row-cd {
+  color: #8c5a1b;
+  background: #f6efe0;
+  border-color: #e4d1b0;
+}
+
+.du-exam-tag {
+  font-family: var(--font-numeric);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #7c4d12;
+  background: #f2e5ce;
+  border: 1px solid #dfc599;
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
 }
 
 /* Highlighted Live MCQ Countdown Banner inside MCQ Submission Card */
@@ -1599,11 +1740,38 @@ textarea:focus {
   color: var(--accent);
 }
 
-.dual-timer-group {
+/* Stacked Dual Timers: Main Total Time Left on Top, Active Part (MCQ -> Written) Directly Underneath */
+.stacked-timer-group {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 220px;
   flex-shrink: 0;
+}
+
+.stacked-timer-group .exam-timer-box {
+  justify-content: space-between;
+  padding: 5px 12px;
+}
+
+.stacked-timer-group .exam-timer-sub {
+  padding: 4px 12px;
+}
+
+.stacked-timer-group .exam-timer-sub .timer-label {
+  font-size: 0.75rem;
+}
+
+.stacked-timer-group .exam-timer-sub .timer-value {
+  font-size: 1.02rem;
+}
+
+.exam-sticky-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .upload-receipt {
@@ -2321,16 +2489,17 @@ textarea:focus {
     padding: 6px 10px;
   }
 
-  .dual-timer-group {
+  .stacked-timer-group {
     width: 100%;
+    min-width: 0;
   }
 
   .timer-label {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
   }
 
   .timer-value {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
   }
 
   .rules-callout-bar {
@@ -2360,10 +2529,18 @@ textarea:focus {
     font-size: 1.28rem;
   }
 
-  .exam-row {
-    padding: 12px;
+  .exam-row-code-tile {
+    width: 68px;
+    min-height: 70px;
+    font-size: 0.8rem;
+    padding: 8px 4px;
+  }
+
+  .exam-row-content {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 11px 12px;
     gap: 10px;
-    flex-wrap: wrap;
   }
 
   .exam-row-right {
@@ -2371,6 +2548,13 @@ textarea:focus {
     justify-content: space-between;
     padding-top: 8px;
     border-top: 1px dashed var(--border);
+  }
+
+  .exam-row-cd {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.82rem;
+    padding: 5px 8px;
   }
 
   .consent-sticky-footer {
@@ -2400,8 +2584,12 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 
+  .topbar-portal-sub {
+    font-size: 0.7rem;
+  }
+
   .topbar-sub {
-    display: none;
+    font-size: 0.64rem;
   }
 
   .pdf-frame-wrap {
