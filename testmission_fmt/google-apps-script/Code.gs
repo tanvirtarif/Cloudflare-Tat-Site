@@ -374,8 +374,8 @@ function handleSubmitPaper_(user, body) {
       return { ok: false, error: 'MCQ উত্তরপত্র সাবমিট করার নির্ধারিত ৪৫ মিনিট সময় শেষ হয়ে গেছে।' };
     }
     if (part === 'written') {
-      if (!existingUserSubs[testId] || !existingUserSubs[testId].mcq) {
-        return { ok: false, error: 'প্রথমে MCQ উত্তরপত্র সফলভাবে সাবমিট করুন। MCQ সাবমিট না করা পর্যন্ত Written সাবমিট করা যাবে না।' };
+      if (nowMs < times.mcqEndMs && (!existingUserSubs[testId] || !existingUserSubs[testId].mcq)) {
+        return { ok: false, error: 'MCQ-এর সময় শেষ হওয়ার আগে Written সাবমিট করতে প্রথমে MCQ উত্তরপত্র সাবমিট করুন।' };
       }
       if (nowMs > times.finalEndMs) {
         return { ok: false, error: 'Written PDF সাবমিট করার চূড়ান্ত সময় শেষ হয়ে গেছে।' };

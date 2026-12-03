@@ -205,18 +205,23 @@ window.TMStudent = (function () {
     `;
   }
 
-  function formatMinutesTimer(ms) {
+  function formatMinutesTimerHtml(ms) {
     const totalSec = Math.max(0, Math.ceil(ms / 1000));
     const unit = totalSec <= 60 ? 'Minute' : 'Minutes';
-    return `${U.formatExamTimer(ms, true)} ${unit}`;
+    return `${U.formatExamTimer(ms, true)}<span class="timer-unit">${unit}</span>`;
   }
 
-  function formatRowCountdownText(state) {
+  function formatStaticMinutesHtml(min) {
+    const unit = min === 1 ? 'Minute' : 'Minutes';
+    return `${String(min).padStart(2, '0')}:00<span class="timer-unit">${unit}</span>`;
+  }
+
+  function formatRowCountdownHtml(state) {
     if (state.phase === 'upcoming') {
-      return U.formatFullLiveCountdown(state.untilStartMs);
+      return U.escapeHtml(U.formatFullLiveCountdown(state.untilStartMs));
     }
     if (state.phase === 'mcq' || state.phase === 'written') {
-      return `Time Left ${formatMinutesTimer(state.totalExamRemainingMs)}`;
+      return `Time Left ${formatMinutesTimerHtml(state.totalExamRemainingMs)}`;
     }
     return 'Ended';
   }
@@ -281,7 +286,7 @@ window.TMStudent = (function () {
             </div>
 
             <div class="exam-row-right">
-              <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownText(state)}</span>
+              <span class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${isSubmitted ? 'Submitted ✓' : formatRowCountdownHtml(state)}</span>
               ${isDuExam
                 ? '<span class="du-exam-tag">DU Exam</span>'
                 : `<button type="button" class="btn ${isLive ? 'btn-live' : 'btn-primary'} btn-sm" data-enter-test="${U.escapeHtml(test.id)}">Enter</button>`}
@@ -312,9 +317,9 @@ window.TMStudent = (function () {
     const timeRange = `${U.formatTimeEn(st.startMs)} – ${U.formatTimeEn(st.examEndMs)}`;
 
     const timerLabel = isLive ? 'Time Left' : 'Starts in';
-    const timerVal = isLive
-      ? formatMinutesTimer(st.totalExamRemainingMs)
-      : U.formatFullLiveCountdown(st.untilStartMs);
+    const timerValHtml = isLive
+      ? formatMinutesTimerHtml(st.totalExamRemainingMs)
+      : U.escapeHtml(U.formatFullLiveCountdown(st.untilStartMs));
 
     container.classList.remove('hidden');
     container.innerHTML = `
@@ -333,7 +338,7 @@ window.TMStudent = (function () {
         <div class="spotlight-right">
           <div class="spotlight-timer-block">
             <span class="spotlight-timer-label" id="spotlightTimerLabel">${timerLabel}</span>
-            <span class="spotlight-timer-value" id="spotlightTimerValue">${timerVal}</span>
+            <span class="spotlight-timer-value" id="spotlightTimerValue">${timerValHtml}</span>
           </div>
           ${isDuExam
             ? '<span class="du-exam-tag">DU Exam</span>'
@@ -361,7 +366,7 @@ window.TMStudent = (function () {
         cdEl.textContent = 'Submitted ✓';
         return;
       }
-      cdEl.textContent = formatRowCountdownText(state);
+      cdEl.innerHTML = formatRowCountdownHtml(state);
     });
 
     const spotEl = document.querySelector('[data-spotlight-id]');
@@ -374,9 +379,9 @@ window.TMStudent = (function () {
         const isLive = t.category !== 'milestone' && (st.phase === 'mcq' || st.phase === 'written');
         if (lbl && val) {
           lbl.textContent = isLive ? 'Time Left' : 'Starts in';
-          val.textContent = isLive
-            ? formatMinutesTimer(st.totalExamRemainingMs)
-            : U.formatFullLiveCountdown(st.untilStartMs);
+          val.innerHTML = isLive
+            ? formatMinutesTimerHtml(st.totalExamRemainingMs)
+            : U.escapeHtml(U.formatFullLiveCountdown(st.untilStartMs));
         }
       }
     }
@@ -633,16 +638,16 @@ window.TMStudent = (function () {
 
     const mcqCardTimer = document.getElementById('mcqCardLiveTimer');
     if (mcqCardTimer) {
-      mcqCardTimer.textContent = state.phase === 'upcoming'
-        ? `${String(state.mcqMin).padStart(2, '0')}:00 ${state.mcqMin === 1 ? 'Minute' : 'Minutes'}`
-        : formatMinutesTimer(state.mcqRemainingMs);
+      mcqCardTimer.innerHTML = state.phase === 'upcoming'
+        ? formatStaticMinutesHtml(state.mcqMin)
+        : formatMinutesTimerHtml(state.mcqRemainingMs);
     }
 
     const writtenCardTimer = document.getElementById('writtenCardLiveTimer');
     if (writtenCardTimer) {
-      writtenCardTimer.textContent = state.phase === 'upcoming'
-        ? `${String(state.writtenMin).padStart(2, '0')}:00 ${state.writtenMin === 1 ? 'Minute' : 'Minutes'}`
-        : formatMinutesTimer(state.totalExamRemainingMs);
+      writtenCardTimer.innerHTML = state.phase === 'upcoming'
+        ? formatStaticMinutesHtml(state.writtenMin)
+        : formatMinutesTimerHtml(state.totalExamRemainingMs);
     }
 
     if (lastRenderedSignature && lastRenderedSignature !== sig) {
@@ -701,9 +706,9 @@ window.TMStudent = (function () {
       const pct = Math.min(100, Math.max(0, (elapsedTotal / state.totalExamDurationMs) * 100));
       fill.style.width = `${pct.toFixed(1)}%`;
 
-      // Top box: Main Total Exam Countdown with Minute(s) unit (Red)
+      // Top box: Main Total Exam Countdown with compact Minute(s) unit (Red)
       totalLabel.textContent = 'Time Left';
-      totalVal.textContent = formatMinutesTimer(state.totalExamRemainingMs);
+      totalVal.innerHTML = formatMinutesTimerHtml(state.totalExamRemainingMs);
       totalBox.classList.add('timer-danger');
       fill.classList.add('danger');
 
@@ -711,7 +716,7 @@ window.TMStudent = (function () {
       // Once MCQ is submitted or its timer ends, hide the secondary timer cleanly!
       if (!subs.mcq && state.mcqRemainingMs > 0) {
         mcqLabel.textContent = 'MCQ Time Left';
-        mcqVal.textContent = formatMinutesTimer(state.mcqRemainingMs);
+        mcqVal.innerHTML = formatMinutesTimerHtml(state.mcqRemainingMs);
         mcqBox.classList.add('timer-danger');
         if (state.mcqRemainingMs <= 5 * 60 * 1000) {
           alertBox.className = 'alert alert-danger';
@@ -728,7 +733,7 @@ window.TMStudent = (function () {
     }
 
     totalLabel.textContent = 'Exam Ended';
-    totalVal.textContent = '00:00 Minutes';
+    totalVal.innerHTML = '00:00<span class="timer-unit">Minutes</span>';
     mcqBox.classList.add('hidden');
     fill.style.width = '100%';
   }
@@ -800,8 +805,8 @@ window.TMStudent = (function () {
             </div>
             <div class="header-btn-group">
               ${solutionPreview ? `
-                <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-live'} btn-sm" id="toggleSolutionPdfBtn">
-                  ${showingSolutionViewer ? 'নমুনা উত্তরপত্র লুকান' : 'নমুনা উত্তরপত্র দেখুন'}
+                <button type="button" class="btn ${showingSolutionViewer ? 'btn-outline' : 'btn-solution-highlight'}" id="toggleSolutionPdfBtn">
+                  ${showingSolutionViewer ? 'নমুনা উত্তরপত্র লুকান' : '📄 নমুনা উত্তরপত্র দেখুন'}
                 </button>
                 ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
                 ${showingSolutionViewer ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুলস্ক্রিন</button>` : ''}
@@ -898,9 +903,9 @@ window.TMStudent = (function () {
     const mcqSub = subs.mcq || null;
     const writtenSub = subs.written || null;
 
-    // Strict One-Time Submission + No Grace Time (ends at examEndMs)
+    // Strict One-Time Submission + Auto-unlock Written once MCQ is submitted OR MCQ time finishes!
     const canUploadMcq = !mcqSub && (isAdmin || (state.phase === 'mcq' && state.mcqRemainingMs > 0));
-    const writtenUnlocked = Boolean(mcqSub);
+    const writtenUnlocked = Boolean(mcqSub) || state.phase === 'written';
     const canUploadWritten = !writtenSub && writtenUnlocked && (isAdmin || state.phase === 'mcq' || state.phase === 'written');
 
     const autoMcqName = U.buildSuggestedPdfName(currentUser, test, 'MCQ');
@@ -955,7 +960,7 @@ window.TMStudent = (function () {
           ${!mcqSub && (state.phase === 'mcq' || (state.phase === 'upcoming' && isAdmin)) ? `
             <div class="mcq-upload-countdown-bar">
               <span class="mcq-upload-countdown-label">MCQ Submission Time Left</span>
-              <span class="mcq-upload-countdown-time" id="mcqCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.mcqMin).padStart(2, '0')}:00 ${state.mcqMin === 1 ? 'Minute' : 'Minutes'}` : formatMinutesTimer(state.mcqRemainingMs)}</span>
+              <span class="mcq-upload-countdown-time" id="mcqCardLiveTimer">${state.phase === 'upcoming' ? formatStaticMinutesHtml(state.mcqMin) : formatMinutesTimerHtml(state.mcqRemainingMs)}</span>
             </div>
           ` : ''}
 
@@ -1001,7 +1006,7 @@ window.TMStudent = (function () {
               <div class="lock-icon-box">${LOCK_ICON_SVG}</div>
               <div>
                 <strong>Written সাবমিশন অপশনটি বর্তমানে লক করা আছে</strong>
-                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ ১ থেকে আপনার MCQ উত্তরপত্র সফলভাবে সাবমিট করলেই কেবল এখানে Written Single PDF সাবমিট করার অপশন আনলক হবে।</div>
+                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ ১ থেকে MCQ উত্তরপত্র সাবমিট করলে অথবা MCQ-এর নির্ধারিত সময় শেষ হলেই এখানে Written Single PDF সাবমিট করার অপশন আনলক হয়ে যাবে।</div>
               </div>
             </div>
           ` : (writtenSub ? `
@@ -1015,7 +1020,7 @@ window.TMStudent = (function () {
           ` : (canUploadWritten ? `
             <div class="mcq-upload-countdown-bar">
               <span class="mcq-upload-countdown-label">Written Submission Time Left</span>
-              <span class="mcq-upload-countdown-time" id="writtenCardLiveTimer">${state.phase === 'upcoming' ? `${String(state.writtenMin).padStart(2, '0')}:00 ${state.writtenMin === 1 ? 'Minute' : 'Minutes'}` : formatMinutesTimer(state.totalExamRemainingMs)}</span>
+              <span class="mcq-upload-countdown-time" id="writtenCardLiveTimer">${state.phase === 'upcoming' ? formatStaticMinutesHtml(state.writtenMin) : formatMinutesTimerHtml(state.totalExamRemainingMs)}</span>
             </div>
             <label class="upload-dropzone" id="writtenDropzone" for="writtenFileInput">
               <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />

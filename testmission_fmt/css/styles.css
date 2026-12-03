@@ -216,21 +216,49 @@ code {
   color: var(--text);
 }
 
-/* High-visibility Blue Back Button inside Exam Room */
+/* High-visibility Theme Green Back Button inside Exam Room */
 .btn-back-visible {
-  background: #1d4ed8;
+  background: var(--live);
   color: #ffffff;
-  border: 1px solid #1e40af;
+  border: 1px solid #0c5f58;
   font-weight: 600;
   padding: 0 15px;
   min-height: 38px;
-  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.22);
+  box-shadow: 0 1px 3px rgba(15, 118, 110, 0.24);
 }
 
 .btn-back-visible:hover:not(:disabled) {
-  background: #1e40af;
+  background: #0c5f58;
   color: #ffffff;
-  border-color: #1e3a8a;
+  border-color: #094b45;
+}
+
+/* Highlighted Sample Answer Sheet CTA Button */
+.btn-solution-highlight {
+  background: var(--live);
+  color: #ffffff;
+  border: 1.5px solid #0a5851;
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+}
+
+.btn-solution-highlight:hover:not(:disabled) {
+  background: #0b5e57;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.32);
+}
+
+/* Compact small unit label ("Minute" / "Minutes") next to countdown digits */
+.timer-unit {
+  font-size: 0.58em;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-left: 3px;
+  letter-spacing: 0;
+  vertical-align: baseline;
 }
 
 /* High-visibility Red Logout Button */

@@ -228,8 +228,8 @@ window.TMApi = (function () {
             return { ok: false, error: 'MCQ উত্তরপত্র সাবমিট করার ৪৫ মিনিট সময় শেষ হয়ে গেছে।' };
           }
           if (part === 'written') {
-            if (!existingSubs[test.id] || !existingSubs[test.id].mcq) {
-              return { ok: false, error: 'প্রথমে MCQ উত্তরপত্র সফলভাবে সাবমিট করুন।' };
+            if (st.phase === 'mcq' && (!existingSubs[test.id] || !existingSubs[test.id].mcq)) {
+              return { ok: false, error: 'MCQ-এর সময় শেষ হওয়ার আগে Written সাবমিট করতে প্রথমে MCQ উত্তরপত্র সাবমিট করুন।' };
             }
             if (st.phase === 'ended') {
               return { ok: false, error: 'Written PDF সাবমিশনের চূড়ান্ত সময় শেষ হয়ে গেছে।' };
