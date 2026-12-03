@@ -817,7 +817,7 @@ window.TMStudent = (function () {
           ${solutionPreview
             ? (showingSolutionViewer
               ? renderPdfContainerHtml(solutionPreview, '')
-              : `<div class="info-note">উপরের <strong>"নমুনা উত্তরপত্র দেখুন"</strong> বাটনে ক্লিক করলে উত্তরপত্র এখানে শো করবে।</div>`)
+              : `<div class="info-note">উপরের <strong>"Show Answer Sheet"</strong> বাটনে ক্লিক করলে উত্তরপত্র এখানে শো করবে।</div>`)
             : `<div class="info-note">এই মডেল টেস্টের নমুনা উত্তরপত্র এখনো যুক্ত করা হয়নি।</div>`}
         </div>
       </div>
@@ -942,18 +942,15 @@ window.TMStudent = (function () {
           <span class="muted">সতর্কতা: কেবল একবারই সাবমিট করা যাবে। তাই চূড়ান্ত নিশ্চিত হয়ে সাবমিট করুন।</span>
         </div>
 
-        <!-- STEP 1: MCQ SUBMISSION -->
+        <!-- MCQ SUBMISSION -->
         <div class="submit-step-card ${mcqSub ? 'step-done' : 'step-active'}">
           <div class="submit-step-head">
             <div class="submit-step-title-row">
-              <span class="step-num-pill">${mcqSub ? '✓' : '১'}</span>
-              <div>
-                <h4>MCQ উত্তরপত্র সাবমিশন</h4>
-                <p class="submit-step-desc">Deadline: ${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))} (${state.mcqMin} Min) • Folder: <code>${U.escapeHtml(test.code)} / MCQ</code></p>
-              </div>
+              <span class="step-bullet-dot ${mcqSub ? 'is-done' : ''}" aria-hidden="true">${mcqSub ? '✓' : ''}</span>
+              <h4>MCQ উত্তরপত্র সাবমিশন</h4>
             </div>
             <span class="badge ${mcqSub ? 'badge-live' : (canUploadMcq ? 'badge-danger' : 'badge-subtle')}">
-              ${mcqSub ? 'Submitted • Locked ✓' : (canUploadMcq ? 'Open (Once Only)' : 'Closed')}
+              ${mcqSub ? 'Submitted ✓' : (canUploadMcq ? 'Open' : 'Closed')}
             </span>
           </div>
 
@@ -979,25 +976,21 @@ window.TMStudent = (function () {
               <div class="upload-dropzone-cta" id="mcqDropCta">এখানে ক্লিক করে MCQ উত্তরপত্র সিলেক্ট করুন</div>
               <div class="upload-dropzone-sub" id="mcqDropSub">নির্ধারিত ফরম্যাট অনুযায়ী ফাইল সিলেক্ট করুন • সর্বোচ্চ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB</div>
             </label>
-            <div class="upload-action-footer">
-              <span class="muted">Auto-rename: <code>${U.escapeHtml(autoMcqName)}</code></span>
+            <div class="upload-action-footer upload-action-end">
               <button type="button" class="btn btn-live btn-submit-lg" id="uploadMcqBtn">MCQ উত্তরপত্র সাবমিট করুন</button>
             </div>
           ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.mcqEndMs))}-এর পর আর MCQ উত্তরপত্র সাবমিট করা যাবে না।</div>`)}
         </div>
 
-        <!-- STEP 2: WRITTEN SUBMISSION (Directly underneath Step 1 — LOCKED until MCQ succeeds!) -->
+        <!-- WRITTEN SUBMISSION (Directly underneath MCQ — LOCKED until MCQ succeeds or MCQ time ends!) -->
         <div class="submit-step-card ${writtenSub ? 'step-done' : (writtenUnlocked ? 'step-active' : 'step-locked')}">
           <div class="submit-step-head">
             <div class="submit-step-title-row">
-              <span class="step-num-pill">${writtenSub ? '✓' : '২'}</span>
-              <div>
-                <h4>Written উত্তরপত্র সাবমিশন</h4>
-                <p class="submit-step-desc">Deadline: ${U.escapeHtml(U.formatTimeEn(state.examEndMs))} • Folder: <code>${U.escapeHtml(test.code)} / Written</code></p>
-              </div>
+              <span class="step-bullet-dot ${writtenSub ? 'is-done' : (!writtenUnlocked ? 'is-locked' : '')}" aria-hidden="true">${writtenSub ? '✓' : ''}</span>
+              <h4>Written উত্তরপত্র সাবমিশন</h4>
             </div>
             <span class="badge ${writtenSub ? 'badge-live' : (writtenUnlocked ? (canUploadWritten ? 'badge-accent' : 'badge-danger') : 'badge-subtle')}">
-              ${writtenSub ? 'Submitted ✓' : (writtenUnlocked ? (canUploadWritten ? 'Unlocked' : 'Closed') : 'Locked')}
+              ${writtenSub ? 'Submitted ✓' : (writtenUnlocked ? (canUploadWritten ? 'Open' : 'Closed') : 'Locked')}
             </span>
           </div>
 
@@ -1006,7 +999,7 @@ window.TMStudent = (function () {
               <div class="lock-icon-box">${LOCK_ICON_SVG}</div>
               <div>
                 <strong>Written সাবমিশন লকড!</strong>
-                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরের ধাপ থেকে MCQ উত্তরপত্র সাবমিট করলে অথবা MCQ-এর নির্ধারিত সময় শেষ হলে Written সাবমিট করার অপশন আনলক হবে।</div>
+                <div class="muted" style="font-size:0.86rem;margin-top:2px;">উপরে MCQ উত্তরপত্র সাবমিট করলে অথবা MCQ-এর নির্ধারিত সময় শেষ হলে Written সাবমিট করার অপশন আনলক হবে।</div>
               </div>
             </div>
           ` : (writtenSub ? `
@@ -1026,10 +1019,9 @@ window.TMStudent = (function () {
               <input type="file" id="writtenFileInput" accept=".pdf,application/pdf" />
               <div class="upload-icon-circle" id="writtenDropIcon">${UPLOAD_ICON_SVG}</div>
               <div class="upload-dropzone-cta" id="writtenDropCta">এখানে ক্লিক করে Written ফাইল সিলেক্ট করুন</div>
-              <div class="upload-dropzone-sub" id="writtenDropSub">সব পাতা ধারাবাহিকভাবে সাজানো সিঙ্গেল pdf ফাইল দিন • সতর্কতা: কেবল একবারই সাবমিট করা যাবে। তাই চূড়ান্ত নিশ্চিত হয়ে সাবমিট করুন।</div>
+              <div class="upload-dropzone-sub" id="writtenDropSub">সব পাতা ধারাবাহিকভাবে সাজানো সিঙ্গেল PDF ফাইল দিন • সর্বোচ্চ ${window.TM_CONFIG.MAX_UPLOAD_MB} MB</div>
             </label>
-            <div class="upload-action-footer">
-              <span class="muted">Auto-rename: <code>${U.escapeHtml(autoWrittenName)}</code></span>
+            <div class="upload-action-footer upload-action-end">
               <button type="button" class="btn btn-live btn-submit-lg" id="uploadWrittenBtn">Written সাবমিট করুন</button>
             </div>
           ` : `<div class="alert alert-danger">${U.escapeHtml(U.formatTimeEn(state.examEndMs))}-এর পর আর Written খাতা সাবমিট করা যাবে না।</div>`))}
