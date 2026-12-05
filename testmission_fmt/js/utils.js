@@ -237,14 +237,25 @@ window.TMUtils = (function () {
     return `${p[2]}/${p[1]}/${p[0].slice(-2)}`;
   }
 
-  function buildSuggestedPdfName(user, test, partTag) {
-    const roll = String(user && user.roll ? user.roll : (user && user.username ? user.username : 'Roll')).trim().replace(/\s+/g, '');
-    const safeName = String(user && user.name ? user.name : 'Student')
+  function formatCompactDateDay(dateStr) {
+    if (!dateStr) return '';
+    const ms = parseLocalDateTime(dateStr, '12:00');
+    if (Number.isNaN(ms)) return dateStr;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const d = new Date(ms);
+    const dayNum = String(d.getDate()).padStart(2, '0');
+    const mon = months[d.getMonth()] || '';
+    const wd = formatWeekdayShort(dateStr);
+    return `${dayNum} ${mon}, ${wd}`;
+  }
+
+  function buildSuggestedPdfName(user, test) {
+    const code = String(test && test.code ? test.code : 'FMT01').trim().replace(/\s+/g, '');
+    const studentCode = String(user && user.roll ? user.roll : (user && user.username ? user.username : 'Student'))
       .trim()
       .replace(/\s+/g, '_')
       .replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, '');
-    const code = String(test && test.code ? test.code : 'FMT01').trim().replace(/\s+/g, '');
-    return partTag ? `${roll}_${safeName || 'Student'}_${code}_${partTag}.pdf` : `${roll}_${safeName || 'Student'}_${code}.pdf`;
+    return `${code}_${studentCode || 'Student'}.pdf`;
   }
 
   function fileToBase64(file) {
@@ -297,6 +308,7 @@ window.TMUtils = (function () {
     formatDateBn,
     formatWeekdayShort,
     formatShortDateDDMMYY,
+    formatCompactDateDay,
     buildSuggestedPdfName,
     fileToBase64,
     ROUTINE_OFF_DAYS,

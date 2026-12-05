@@ -25,12 +25,12 @@ window.TMApi = (function () {
   }
 
   function saveSession(auth, user) {
-    sessionStorage.setItem(KEYS.SESSION, JSON.stringify({ auth, user }));
+    localStorage.setItem(KEYS.SESSION, JSON.stringify({ auth, user }));
   }
 
   function getSession() {
     try {
-      const raw = sessionStorage.getItem(KEYS.SESSION);
+      const raw = localStorage.getItem(KEYS.SESSION);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
@@ -38,6 +38,7 @@ window.TMApi = (function () {
   }
 
   function clearSession() {
+    localStorage.removeItem(KEYS.SESSION);
     sessionStorage.removeItem(KEYS.SESSION);
   }
 
@@ -240,8 +241,11 @@ window.TMApi = (function () {
         const extMatch = String(payload.fileName || '').match(/\.[a-zA-Z0-9]+$/);
         const ext = extMatch ? extMatch[0].toLowerCase() : '.pdf';
         const partTag = part === 'mcq' ? 'MCQ' : 'Written';
-        const cleanName = U.buildSuggestedPdfName(authUser, test, partTag).replace(/\.pdf$/i, ext);
+        const cleanName = U.buildSuggestedPdfName(authUser, test).replace(/\.pdf$/i, ext);
         const folderPath = `TestMission_DU_B_Submissions / ${test.code} / ${partTag}`;
+        const dataPreviewUrl = payload.base64Data
+          ? `data:${payload.mimeType || 'application/pdf'};base64,${payload.base64Data}`
+          : '';
 
         const rec = {
           submissionId: `SUB-${Date.now()}`,
@@ -255,7 +259,7 @@ window.TMApi = (function () {
           part,
           fileName: cleanName,
           fileId: `demo-${Date.now()}`,
-          fileUrl: '',
+          fileUrl: dataPreviewUrl,
           folderUrl: '',
           folderPath,
           fileSizeKb: Math.max(1, Math.round((String(payload.base64Data || '').length * 0.75) / 1024))

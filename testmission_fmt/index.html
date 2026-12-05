@@ -598,6 +598,23 @@
     </div>
   </div>
 
+  <!-- Modal: Student's Own Submitted Answer Sheet Viewer -->
+  <div id="submittedPaperModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="submittedPaperModalTitle">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <h3 id="submittedPaperModalTitle">আমার জমাকৃত উত্তরপত্র</h3>
+        <button type="button" class="icon-close" data-close-modal="submittedPaperModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <div id="submittedPaperViewerBody"></div>
+      </div>
+      <div class="consent-sticky-footer" style="justify-content:space-between;">
+        <a id="submittedPaperOpenTabLink" class="btn btn-outline btn-sm hidden" href="#" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="submittedPaperModal">OK</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 

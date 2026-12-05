@@ -386,21 +386,27 @@ function handleSubmitPaper_(user, body) {
   const bytes = Utilities.base64Decode(base64Data);
   const sizeKb = Math.round(bytes.length / 1024);
 
-  // Auto-rename file cleanly before saving to Google Drive: Roll_FullName_FMT01_MCQ.pdf / _Written.pdf
+  // Auto-rename cleanly: <TestCode>_<StudentRollOrCode>.<ext> (e.g., FMT01_00_TanvirTarif.pdf)
   const extMatch = originalFileName.match(/\.[a-zA-Z0-9]+$/);
   const ext = extMatch ? extMatch[0].toLowerCase() : (mimeType.indexOf('pdf') >= 0 ? '.pdf' : '.jpg');
-  const rollPart = String(user.roll || user.username).trim().replace(/\s+/g, '');
-  const namePart = String(user.name || user.username)
-    .trim()
-    .replace(/\s+/g, '_')
-    .replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, '');
   const codePart = String(test.code || test.id).trim().replace(/\s+/g, '');
+  const studentCodePart = String(user.roll || user.username).trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, '');
   const partTag = part === 'mcq' ? 'MCQ' : 'Written';
-  const cleanFileName = rollPart + '_' + (namePart || 'Student') + '_' + codePart + '_' + partTag + ext;
+  const cleanFileName = codePart + '_' + (studentCodePart || 'Student') + ext;
 
   const targetFolder = resolveTargetFolder_(test, part);
   const blob = Utilities.newBlob(bytes, mimeType, cleanFileName);
   const createdFile = targetFolder.createFile(blob);
+
+  // Allow student to view their own submitted answer sheet via link without Drive access error
+  try {
+    createdFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {
+    // Ignore if domain policy restricts link sharing
+  }
+
+  const fileId = createdFile.getId();
+  const fileViewUrl = 'https://drive.google.com/file/d/' + fileId + '/view';
 
   const submissionRecord = {
     submissionId: 'SUB-' + Date.now(),
@@ -413,8 +419,8 @@ function handleSubmitPaper_(user, body) {
     serial: user.serial,
     part: part,
     fileName: cleanFileName,
-    fileId: createdFile.getId(),
-    fileUrl: createdFile.getUrl(),
+    fileId: fileId,
+    fileUrl: fileViewUrl,
     folderUrl: targetFolder.getUrl(),
     fileSizeKb: sizeKb
   };

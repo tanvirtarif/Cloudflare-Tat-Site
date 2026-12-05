@@ -28,14 +28,31 @@
       const isAdmin = session.user && session.user.role === 'admin';
       const res = isAdmin ? await Api.getAdminData() : await Api.getDashboard();
       if (!res.ok) {
-        Api.clearSession();
-        showLogin();
-        return;
+        if (res.code === 'UNAUTHORIZED') {
+          Api.clearSession();
+          showLogin();
+          return;
+        }
+        throw new Error(res.error || 'ডেটা লোড করা যায়নি।');
       }
       enterPortal(res);
-    } catch {
-      Api.clearSession();
-      showLogin();
+    } catch (err) {
+      // Do NOT auto-logout on temporary network/offline issues; keep localStorage session intact
+      document.getElementById('bootLoader').innerHTML = `
+        <div class="card exam-locked-card" style="max-width:400px;margin:16px;">
+          <h3>সংযোগে সাময়িক সমস্যা হয়েছে</h3>
+          <p class="muted" style="margin-bottom:14px;">আপনার লগইন সেশন সংরক্ষিত আছে। ইন্টারনেট চেক করে আবার চেষ্টা করুন।</p>
+          <div class="header-btn-group" style="justify-content:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="retryBootBtn">পুনরায় চেষ্টা করুন</button>
+            <button type="button" class="btn btn-outline btn-sm" id="forceLoginBtn">লগআউট</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('retryBootBtn').addEventListener('click', () => window.location.reload());
+      document.getElementById('forceLoginBtn').addEventListener('click', () => {
+        Api.clearSession();
+        window.location.reload();
+      });
     }
   }
 
@@ -192,7 +209,7 @@
     document.getElementById('userPillMeta').textContent =
       user.role === 'admin'
         ? 'ADMIN'
-        : [user.roll ? `Roll: ${user.roll}` : '', user.serial ? `SL: ${user.serial}` : ''].filter(Boolean).join(' • ') || user.username;
+        : [user.roll ? `Code: ${user.roll}` : '', user.serial ? `SL: ${user.serial}` : ''].filter(Boolean).join(' • ') || user.username;
   }
 
   function applyRoleView() {
