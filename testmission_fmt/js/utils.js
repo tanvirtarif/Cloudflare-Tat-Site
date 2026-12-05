@@ -206,6 +206,17 @@ window.TMUtils = (function () {
     return `${String(h12).padStart(2, '0')}:${m} ${ampm}`;
   }
 
+  function formatTimeWithSecondsEn(epochMs) {
+    if (!epochMs || Number.isNaN(epochMs)) return '--:--:--';
+    const d = new Date(epochMs);
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const s = String(d.getSeconds()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${String(h12).padStart(2, '0')}:${m}:${s} ${ampm}`;
+  }
+
   function formatDateBn(dateStr) {
     if (!dateStr) return 'TBD';
     const ms = parseLocalDateTime(dateStr, '12:00');
@@ -305,6 +316,7 @@ window.TMUtils = (function () {
     formatFullLiveCountdown,
     formatTimeBn: formatTimeEn,
     formatTimeEn,
+    formatTimeWithSecondsEn,
     formatDateBn,
     formatWeekdayShort,
     formatShortDateDDMMYY,

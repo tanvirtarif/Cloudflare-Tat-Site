@@ -202,9 +202,8 @@ window.TMStudent = (function () {
   }
 
   function renderRulesModals() {
-    const html = window.TMRules.renderRulesHtml();
-    document.getElementById('rulesViewModalBody').innerHTML = html;
-    document.getElementById('rulesConsentBody').innerHTML = html;
+    document.getElementById('rulesViewModalBody').innerHTML = window.TMRules.renderRulesHtml();
+    document.getElementById('rulesConsentBody').innerHTML = window.TMRules.renderExamConsentRulesHtml();
   }
 
   function renderDashboardHeader() {
@@ -256,7 +255,7 @@ window.TMStudent = (function () {
   function formatRowCountdownHtml(state, isSubmitted) {
     if (state.phase === 'upcoming') {
       return `
-        <span class="cd-status-label status-upcoming">Time left</span>
+        <span class="cd-status-label status-upcoming">Time Left</span>
         <span class="cd-main-val">${U.escapeHtml(U.formatFullLiveCountdown(state.untilStartMs))}</span>
       `;
     }
@@ -326,11 +325,13 @@ window.TMStudent = (function () {
               <span class="exam-row-name">${U.escapeHtml(test.title)}</span>
               <span class="exam-row-schedule">${U.escapeHtml(compactDateDay)} • ${U.escapeHtml(startTimeStr)}</span>
             </div>
-            <div class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${formatRowCountdownHtml(state, isSubmitted)}</div>
+            <div class="exam-row-right-col">
+              <div class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${formatRowCountdownHtml(state, isSubmitted)}</div>
+              ${isDuExam
+                ? '<span class="du-exam-tag">DU Exam</span>'
+                : `<button type="button" class="btn-enter-box ${isLive ? 'enter-live' : (isEnded ? 'enter-ended' : 'enter-default')}" data-enter-test="${U.escapeHtml(test.id)}">Enter →</button>`}
+            </div>
           </div>
-          ${isDuExam
-            ? '<div class="exam-enter-tile tile-du">DU<br/>EXAM</div>'
-            : `<button type="button" class="exam-enter-tile ${isLive ? 'tile-live' : (isEnded ? 'tile-ended' : 'tile-default')}" data-enter-test="${U.escapeHtml(test.id)}">ENTER</button>`}
         </div>
       `;
     }).join('');
@@ -404,8 +405,16 @@ window.TMStudent = (function () {
 
       const rowEl = document.querySelector(`[data-exam-row="${CSS.escape(test.id)}"]`);
       if (rowEl) {
-        rowEl.classList.toggle('is-ended', state.phase === 'ended');
-        rowEl.classList.toggle('is-live', test.category !== 'milestone' && (state.phase === 'mcq' || state.phase === 'written'));
+        const isLiveNow = test.category !== 'milestone' && (state.phase === 'mcq' || state.phase === 'written');
+        const isEndedNow = state.phase === 'ended';
+        rowEl.classList.toggle('is-ended', isEndedNow);
+        rowEl.classList.toggle('is-live', isLiveNow);
+        const enterBtn = rowEl.querySelector('.btn-enter-box');
+        if (enterBtn) {
+          enterBtn.classList.toggle('enter-live', isLiveNow);
+          enterBtn.classList.toggle('enter-ended', !isLiveNow && isEndedNow);
+          enterBtn.classList.toggle('enter-default', !isLiveNow && !isEndedNow);
+        }
       }
     });
 
@@ -625,7 +634,7 @@ window.TMStudent = (function () {
       } else if (minutesLeft === 5) {
         badgeEl.textContent = 'URGENT • WRITTEN 5 MIN LEFT';
         titleEl.textContent = 'Written অংশ সাবমিশনের আর মাত্র ৫ মিনিট বাকি!';
-        msgEl.textContent = 'এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন। OMR শিট সহ সকল পৃষ্ঠার ধারাবাহিকতা ঠিক রেখে সোজা ও স্পষ্টভাবে সিঙ্গেল PDF আকারে সাবমিট করুন। সময় শেষ ';
+        msgEl.textContent = 'এখনই লেখা বন্ধ করে সাবমিশন প্রক্রিয়া শুরু করুন। OMR শিট সহ সকল পৃষ্ঠার ধারাবাহিকতা ঠিক রেখে সোজা ও স্পষ্টভাবে সিঙ্গেল PDF আকারে সাবমিট করুন। নির্ধারিত সময় শেষ হলে আর সাবমিট করা যাবে না।';
       } else {
         badgeEl.textContent = `WRITTEN WARNING • ${minutesLeft} MIN LEFT`;
         titleEl.textContent = `Written অংশের আর মাত্র ${minutesLeft} মিনিট বাকি!`;
@@ -851,7 +860,7 @@ window.TMStudent = (function () {
 
     const renderPartReceiptBox = (label, subObj, btnId) => {
       if (subObj) {
-        const subTime = subObj.submittedAt ? U.formatTimeEn(Date.parse(subObj.submittedAt)) : '';
+        const subTime = subObj.submittedAt ? U.formatTimeWithSecondsEn(Date.parse(subObj.submittedAt)) : '';
         return `
           <div class="receipt-pair-box is-done">
             <div class="receipt-pair-head">
@@ -884,9 +893,7 @@ window.TMStudent = (function () {
                 <h3>${heroTitle}</h3>
               </div>
             </div>
-            <div class="header-btn-group">
-              <button type="button" class="btn btn-back-visible btn-sm" id="backToHomeFromDoneBtn">← Back</button>
-            </div>
+            ${hasQuestionPdf ? `<div class="completed-hero-right"><button type="button" class="btn btn-question-highlight-lg" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন →</button></div>` : ''}
           </div>
 
           <div class="completed-receipts-grid">
@@ -895,17 +902,14 @@ window.TMStudent = (function () {
           </div>
         </div>
 
-        <!-- Direct Embedded Sample Answer Preview + Highlighted Question Paper Button right beside it -->
+        <!-- Direct Embedded Sample Answer Preview with Compact Same-Line Full Screen & New Tab Buttons -->
         <div class="solution-section-card">
           <div class="solution-header">
-            <div class="solution-title-row">
-              <h4>নমুনা উত্তরপত্র</h4>
-              ${hasQuestionPdf ? `<button type="button" class="btn btn-question-highlight btn-sm" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন</button>` : ''}
-            </div>
+            <h4>নমুনা উত্তরপত্র</h4>
             ${(solutionOpen || solutionPreview) ? `
               <div class="solution-pdf-actions">
-                ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a>` : ''}
-                ${solutionPreview ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুল স্ক্রিন</button>` : ''}
+                ${solutionPreview ? `<button type="button" class="btn btn-outline btn-xs" id="toggleFullscreenPdfBtn">ফুল স্ক্রিন</button>` : ''}
+                ${solutionOpen ? `<a class="btn btn-outline btn-xs" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a>` : ''}
               </div>
             ` : ''}
           </div>
@@ -916,8 +920,6 @@ window.TMStudent = (function () {
         </div>
       </div>
     `;
-
-    document.getElementById('backToHomeFromDoneBtn').addEventListener('click', handleInAppBack);
 
     const viewQBtn = document.getElementById('viewQuestionFromDoneBtn');
     if (viewQBtn) {
@@ -967,16 +969,17 @@ window.TMStudent = (function () {
       return;
     }
 
-    // 1. Upcoming -> Large Countdown View
+    // 1. Upcoming -> Large Countdown View + Full Exam Rules displayed right below!
     if (state.phase === 'upcoming' && !isAdmin) {
       workspace.innerHTML = `
         <div class="card exam-locked-card">
-          <span class="badge badge-accent mb-12">Time left</span>
+          <span class="badge badge-accent mb-12">Time Left</span>
           <h3>${U.escapeHtml(test.title)}</h3>
           <p>${U.escapeHtml(U.formatCompactDateDay(test.examDate))} • ${U.escapeHtml(U.formatTimeEn(state.startMs))}</p>
           <div id="upcomingBigCountdown" class="big-countdown">${U.formatFullLiveCountdown(state.untilStartMs)}</div>
           <p class="muted">নির্দিষ্ট সময়ের ১০ মিনিট পূর্বেই আসন গ্রহণ নিশ্চিত করুন এবং OMR শিটের নির্ধারিত স্থানে নিয়মানুযায়ী আপনার রোল নং, সিরিয়াল নং সহ অন্যান্য তথ্য সঠিক ও নির্ভুলভাবে পূরণ শুরু করুন। নির্ধারিত সময়ে প্রশ্নপত্র দেখতে পারবেন।</p>
         </div>
+        <div class="upcoming-rules-wrap">${window.TMRules.renderRulesHtml()}</div>
       `;
       return;
     }
@@ -1062,7 +1065,7 @@ window.TMStudent = (function () {
             <div class="upload-receipt">
               <div>
                 <strong>✓ MCQ সাবমিট সম্পন্ন</strong>
-                <div class="upload-receipt-meta">সময়: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))}</div>
+                <div class="upload-receipt-meta">সময়: ${U.formatTimeWithSecondsEn(Date.parse(mcqSub.submittedAt))}</div>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="viewInlineMcqPaperBtn">সাবমিটকৃত MCQ উত্তরপত্র দেখুন</button>
             </div>
@@ -1103,7 +1106,7 @@ window.TMStudent = (function () {
             <div class="upload-receipt">
               <div>
                 <strong>✓ Written সাবমিট সম্পন্ন</strong>
-                <div class="upload-receipt-meta">সময়: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))}</div>
+                <div class="upload-receipt-meta">সময়: ${U.formatTimeWithSecondsEn(Date.parse(writtenSub.submittedAt))}</div>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="viewInlineWrittenPaperBtn">সাবমিটকৃত Written উত্তরপত্র দেখুন</button>
             </div>
