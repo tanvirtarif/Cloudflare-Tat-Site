@@ -106,6 +106,12 @@ window.TMStudent = (function () {
     }
   }
 
+  function pushModalHistory(modalId) {
+    if (!window.history.state || window.history.state.tmModal !== modalId) {
+      window.history.pushState({ tmView: openTestId ? 'exam' : 'dashboard', testId: openTestId, tmModal: modalId }, '', window.location.hash || '#dashboard');
+    }
+  }
+
   let eventsBound = false;
   function bindEventsOnce() {
     if (eventsBound) return;
@@ -114,9 +120,10 @@ window.TMStudent = (function () {
     document.getElementById('openRulesPopupBtn').addEventListener('click', () => {
       document.getElementById('rulesViewModalBody').scrollTop = 0;
       document.getElementById('rulesViewModal').classList.remove('hidden');
+      pushModalHistory('rulesViewModal');
     });
 
-    document.getElementById('exitExamBtn').addEventListener('click', exitExamRoom);
+    document.getElementById('exitExamBtn').addEventListener('click', handleInAppBack);
 
     const agreeCb = document.getElementById('rulesAgreeCheckbox');
     const proceedBtn = document.getElementById('rulesConsentProceedBtn');
@@ -131,8 +138,38 @@ window.TMStudent = (function () {
       pendingConsentTestId = null;
       consentedTestId = targetId;
       document.getElementById('rulesConsentModal').classList.add('hidden');
-      enterExamRoomDirectly(targetId);
+      enterExamRoomDirectly(targetId, true);
     });
+  }
+
+  function handleInAppBack() {
+    if (viewingQuestionAfterComplete && openTestId) {
+      viewingQuestionAfterComplete = false;
+      const t = allTests.find((x) => x.id === openTestId);
+      if (t) renderExamWorkspace(t);
+      if (window.history.state && window.history.state.tmView === 'exam-question') {
+        window.history.replaceState({ tmView: 'exam', testId: openTestId }, '', `#exam-${openTestId}`);
+      }
+      return;
+    }
+    exitExamRoom(false);
+  }
+
+  function handlePopState(state) {
+    if (!openTestId) return false;
+    // Going back from Question view to Completed/Sample Answer page
+    if (viewingQuestionAfterComplete && (!state || state.tmView !== 'exam-question')) {
+      viewingQuestionAfterComplete = false;
+      const t = allTests.find((x) => x.id === openTestId);
+      if (t) renderExamWorkspace(t);
+      return true;
+    }
+    // Going back from Exam Room to Dashboard
+    if (!state || (state.tmView !== 'exam' && state.tmView !== 'exam-question')) {
+      exitExamRoom(true);
+      return true;
+    }
+    return false;
   }
 
   function startTicker() {
@@ -289,14 +326,11 @@ window.TMStudent = (function () {
               <span class="exam-row-name">${U.escapeHtml(test.title)}</span>
               <span class="exam-row-schedule">${U.escapeHtml(compactDateDay)} • ${U.escapeHtml(startTimeStr)}</span>
             </div>
-
-            <div class="exam-row-bottom">
-              <div class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${formatRowCountdownHtml(state, isSubmitted)}</div>
-              ${isDuExam
-                ? '<span class="du-exam-tag">DU Exam</span>'
-                : `<button type="button" class="btn ${isLive ? 'btn-live' : (isEnded ? 'btn-outline' : 'btn-primary')} btn-sm exam-enter-btn" data-enter-test="${U.escapeHtml(test.id)}">Enter</button>`}
-            </div>
+            <div class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${formatRowCountdownHtml(state, isSubmitted)}</div>
           </div>
+          ${isDuExam
+            ? '<div class="exam-enter-tile tile-du">DU<br/>EXAM</div>'
+            : `<button type="button" class="exam-enter-tile ${isLive ? 'tile-live' : (isEnded ? 'tile-ended' : 'tile-default')}" data-enter-test="${U.escapeHtml(test.id)}">ENTER</button>`}
         </div>
       `;
     }).join('');
@@ -438,13 +472,14 @@ window.TMStudent = (function () {
     document.getElementById('rulesConsentExamSub').textContent = `${test.code} — ${test.title}`;
     document.getElementById('rulesConsentBody').scrollTop = 0;
     document.getElementById('rulesConsentModal').classList.remove('hidden');
+    pushModalHistory('rulesConsentModal');
   }
 
   function openExamRoom(testId) {
     handleEnterTestClick(testId);
   }
 
-  function enterExamRoomDirectly(testId) {
+  function enterExamRoomDirectly(testId, replaceModalState) {
     const test = allTests.find((t) => t.id === testId);
     if (!test || test.category === 'milestone') return;
 
@@ -453,7 +488,6 @@ window.TMStudent = (function () {
     viewingQuestionAfterComplete = false;
     showingSolutionViewer = false;
 
-    // Reset warning trackers for this session
     shownWarnings = new Set();
     const initialSt = U.getTestState(test);
     prevMcqRemSec = Math.ceil(initialSt.mcqRemainingMs / 1000);
@@ -465,23 +499,34 @@ window.TMStudent = (function () {
     document.getElementById('examRoomCode').textContent = test.code || 'FMT';
     document.getElementById('examRoomTitle').textContent = test.title;
 
+    // Push or replace browser history so pressing phone/browser Back returns to Dashboard instead of leaving site!
+    const nextState = { tmView: 'exam', testId: test.id };
+    if (replaceModalState && window.history.state && window.history.state.tmModal) {
+      window.history.replaceState(nextState, '', `#exam-${test.id}`);
+    } else if (!window.history.state || window.history.state.tmView !== 'exam' || window.history.state.testId !== test.id) {
+      window.history.pushState(nextState, '', `#exam-${test.id}`);
+    }
+
     renderExamWorkspace(test);
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    // If entering an upcoming exam room within the final 15 minutes before start, show OMR reminder once
     if (initialSt.phase === 'upcoming' && initialSt.untilStartMs > 0 && initialSt.untilStartMs <= 15 * 60 * 1000 && !shownPreExamOmrWarnings.has(test.id)) {
       shownPreExamOmrWarnings.add(test.id);
       triggerPreExamOmrPopup(test);
     }
   }
 
-  function exitExamRoom() {
+  function exitExamRoom(fromPopState) {
     openTestId = null;
     consentedTestId = null;
     viewingQuestionAfterComplete = false;
     showingSolutionViewer = false;
     lastRenderedSignature = null;
     showDashboardView();
+
+    if (!fromPopState && window.history.state && (window.history.state.tmView === 'exam' || window.history.state.tmView === 'exam-question')) {
+      window.history.replaceState({ tmView: 'dashboard' }, '', '#dashboard');
+    }
   }
 
   async function syncFreshExamData() {
@@ -537,6 +582,7 @@ window.TMStudent = (function () {
     msgEl.textContent = `${test.code} (${test.title}) শুরু হতে আর মাত্র ১৫ মিনিট বাকি! নির্ধারিত স্থানে বসে ${idSummary ? `আপনার (${idSummary}) অনুযায়ী ` : ''}OMR শিটের তথ্য পূরণ শুরু করুন।`;
 
     document.getElementById('timeWarningModal').classList.remove('hidden');
+    pushModalHistory('timeWarningModal');
     playSubtleAlertBeep();
   }
 
@@ -588,6 +634,7 @@ window.TMStudent = (function () {
     }
 
     document.getElementById('timeWarningModal').classList.remove('hidden');
+    pushModalHistory('timeWarningModal');
     playSubtleAlertBeep();
   }
 
@@ -782,6 +829,7 @@ window.TMStudent = (function () {
     }
 
     document.getElementById('submittedPaperModal').classList.remove('hidden');
+    pushModalHistory('submittedPaperModal');
   }
 
   /* ==================== SUBMISSION SUCCESS / EXAM ENDED & DIRECT SAMPLE ANSWER PAGE ==================== */
@@ -811,7 +859,7 @@ window.TMStudent = (function () {
               <strong>${label}</strong>
             </div>
             <div class="receipt-pair-time">${U.escapeHtml(subTime)}</div>
-            <button type="button" class="btn btn-outline btn-sm receipt-view-btn" id="${btnId}">উত্তরপত্র দেখুন</button>
+            <button type="button" class="btn btn-outline btn-sm receipt-view-btn" id="${btnId}">সাবমিটকৃত ${label} উত্তরপত্র দেখুন</button>
           </div>
         `;
       }
@@ -837,8 +885,7 @@ window.TMStudent = (function () {
               </div>
             </div>
             <div class="header-btn-group">
-              ${hasQuestionPdf ? `<button type="button" class="btn btn-outline btn-sm" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন</button>` : ''}
-              <button type="button" class="btn btn-primary btn-sm" id="backToHomeFromDoneBtn">← Back</button>
+              <button type="button" class="btn btn-back-visible btn-sm" id="backToHomeFromDoneBtn">← Back</button>
             </div>
           </div>
 
@@ -848,14 +895,19 @@ window.TMStudent = (function () {
           </div>
         </div>
 
-        <!-- Direct Embedded Sample Answer Preview (NO Show Answer Sheet button) -->
+        <!-- Direct Embedded Sample Answer Preview + Highlighted Question Paper Button right beside it -->
         <div class="solution-section-card">
           <div class="solution-header">
-            <h4>নমুনা উত্তরপত্র</h4>
-            <div class="header-btn-group">
-              ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে PDF ↗</a>` : ''}
-              ${solutionPreview ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">Full Screen</button>` : ''}
+            <div class="solution-title-row">
+              <h4>নমুনা উত্তরপত্র</h4>
+              ${hasQuestionPdf ? `<button type="button" class="btn btn-question-highlight btn-sm" id="viewQuestionFromDoneBtn">প্রশ্নপত্র দেখুন</button>` : ''}
             </div>
+            ${(solutionOpen || solutionPreview) ? `
+              <div class="solution-pdf-actions">
+                ${solutionOpen ? `<a class="btn btn-outline btn-sm" href="${U.escapeHtml(solutionOpen)}" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a>` : ''}
+                ${solutionPreview ? `<button type="button" class="btn btn-outline btn-sm" id="toggleFullscreenPdfBtn">ফুল স্ক্রিন</button>` : ''}
+              </div>
+            ` : ''}
           </div>
 
           ${solutionPreview
@@ -865,13 +917,15 @@ window.TMStudent = (function () {
       </div>
     `;
 
-    document.getElementById('backToHomeFromDoneBtn').addEventListener('click', exitExamRoom);
+    document.getElementById('backToHomeFromDoneBtn').addEventListener('click', handleInAppBack);
 
     const viewQBtn = document.getElementById('viewQuestionFromDoneBtn');
     if (viewQBtn) {
       viewQBtn.addEventListener('click', () => {
         viewingQuestionAfterComplete = true;
+        window.history.pushState({ tmView: 'exam-question', testId: test.id }, '', `#exam-${test.id}-question`);
         renderExamWorkspace(test);
+        window.scrollTo({ top: 0, behavior: 'instant' });
       });
     }
 
@@ -1010,7 +1064,7 @@ window.TMStudent = (function () {
                 <strong>✓ MCQ সাবমিট সম্পন্ন</strong>
                 <div class="upload-receipt-meta">সময়: ${U.formatTimeEn(Date.parse(mcqSub.submittedAt))}</div>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" id="viewInlineMcqPaperBtn">উত্তরপত্র দেখুন</button>
+              <button type="button" class="btn btn-outline btn-sm" id="viewInlineMcqPaperBtn">সাবমিটকৃত MCQ উত্তরপত্র দেখুন</button>
             </div>
           ` : (canUploadMcq ? `
             <label class="upload-dropzone" id="mcqDropzone" for="mcqFileInput">
@@ -1051,7 +1105,7 @@ window.TMStudent = (function () {
                 <strong>✓ Written সাবমিট সম্পন্ন</strong>
                 <div class="upload-receipt-meta">সময়: ${U.formatTimeEn(Date.parse(writtenSub.submittedAt))}</div>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" id="viewInlineWrittenPaperBtn">উত্তরপত্র দেখুন</button>
+              <button type="button" class="btn btn-outline btn-sm" id="viewInlineWrittenPaperBtn">সাবমিটকৃত Written উত্তরপত্র দেখুন</button>
             </div>
           ` : (canUploadWritten ? `
             <div class="mcq-upload-countdown-bar">
@@ -1078,10 +1132,7 @@ window.TMStudent = (function () {
 
     const backDoneBtn = document.getElementById('backToSuccessPageBtn');
     if (backDoneBtn) {
-      backDoneBtn.addEventListener('click', () => {
-        viewingQuestionAfterComplete = false;
-        renderExamWorkspace(test);
-      });
+      backDoneBtn.addEventListener('click', handleInAppBack);
     }
 
     const uploadMcqBtn = document.getElementById('uploadMcqBtn');
@@ -1230,6 +1281,11 @@ window.TMStudent = (function () {
       wrap.classList.toggle('is-fullscreen', on);
       if (closeBtn) closeBtn.classList.toggle('hidden', !on);
       document.body.style.overflow = on ? 'hidden' : '';
+      if (on) {
+        window.history.pushState({ tmView: openTestId ? 'exam' : 'dashboard', testId: openTestId, tmFullscreen: true }, '', window.location.hash || '#dashboard');
+      } else if (window.history.state && window.history.state.tmFullscreen) {
+        window.history.back();
+      }
     };
 
     toggleBtn.addEventListener('click', () => setFs(true));
@@ -1240,6 +1296,7 @@ window.TMStudent = (function () {
     init,
     updateData,
     stopTicker,
-    openExamRoom
+    openExamRoom,
+    handlePopState
   };
 })();

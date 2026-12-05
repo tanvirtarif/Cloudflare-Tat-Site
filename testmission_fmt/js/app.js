@@ -76,16 +76,57 @@
     });
 
     // Universal modal close handlers (works for both Students and Admins)
+    const closeModalClean = (modalEl) => {
+      if (!modalEl || modalEl.classList.contains('hidden')) return;
+      modalEl.classList.add('hidden');
+      if (window.history.state && window.history.state.tmModal === modalEl.id) {
+        window.history.back();
+      }
+    };
+
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.dataset.closeModal);
-        if (target) target.classList.add('hidden');
+        closeModalClean(document.getElementById(btn.dataset.closeModal));
       });
     });
     document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.add('hidden');
+        if (e.target === backdrop) closeModalClean(backdrop);
       });
+    });
+
+    // Global browser/phone Back button handler — keeps navigation inside the portal instead of exiting to browser home
+    window.addEventListener('popstate', (event) => {
+      const st = event.state || {};
+
+      // 1. Close any open modal first
+      const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
+      if (openModal && st.tmModal !== openModal.id) {
+        openModal.classList.add('hidden');
+        return;
+      }
+
+      // 2. Exit fullscreen PDF if active
+      const fsWrap = document.getElementById('pdfFrameWrap');
+      if (fsWrap && fsWrap.classList.contains('is-fullscreen') && !st.tmFullscreen) {
+        fsWrap.classList.remove('is-fullscreen');
+        const closeFs = document.getElementById('closeFullscreenPdfBtn');
+        if (closeFs) closeFs.classList.add('hidden');
+        document.body.style.overflow = '';
+        return;
+      }
+
+      // 3. Delegate exam room / dashboard back transitions to TMStudent
+      if (window.TMStudent && typeof window.TMStudent.handlePopState === 'function') {
+        const handled = window.TMStudent.handlePopState(st);
+        if (handled) return;
+      }
+
+      // 4. If admin was in student preview, return to admin panel cleanly
+      if (currentUser && currentUser.role === 'admin' && adminPreviewingStudent && st.tmView !== 'admin-preview') {
+        adminPreviewingStudent = false;
+        applyRoleView();
+      }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -101,6 +142,9 @@
     document.getElementById('switchRoleViewBtn').addEventListener('click', () => {
       if (!currentUser || currentUser.role !== 'admin') return;
       adminPreviewingStudent = !adminPreviewingStudent;
+      if (adminPreviewingStudent) {
+        window.history.pushState({ tmView: 'admin-preview' }, '', '#preview');
+      }
       applyRoleView();
     });
   }
@@ -184,10 +228,16 @@
         },
         onPreviewTest: (testId) => {
           adminPreviewingStudent = true;
+          window.history.pushState({ tmView: 'admin-preview' }, '', '#preview');
           applyRoleView();
           window.TMStudent.openExamRoom(testId);
         }
       });
+    }
+
+    // Seed base portal history state so Back button never accidentally leaves the app from the dashboard
+    if (!window.history.state || !window.history.state.tmView) {
+      window.history.replaceState({ tmView: 'dashboard' }, '', '#dashboard');
     }
 
     window.TMStudent.init(currentUser, currentSettings, currentTests, currentMySubmissions);

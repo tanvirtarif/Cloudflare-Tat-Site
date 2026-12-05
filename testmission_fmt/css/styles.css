@@ -36,6 +36,7 @@
 
   --font-sans: 'Noto Serif Bengali', 'Inter', Georgia, serif;
   --font-numeric: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-condensed: 'Oswald', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --shadow-xs: 0 1px 2px rgba(20, 20, 18, 0.04);
@@ -251,6 +252,24 @@ code {
   background: #0b5e57;
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(15, 118, 110, 0.32);
+}
+
+/* Vibrant Highlighted Question Paper Button right next to Sample Answer Heading */
+.btn-question-highlight {
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid #1e40af;
+  font-weight: 700;
+  padding: 0 14px;
+  min-height: 36px;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+}
+
+.btn-question-highlight:hover:not(:disabled) {
+  background: #1e40af;
+  color: #ffffff;
+  border-color: #1e3a8a;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.36);
 }
 
 /* Compact small unit label ("Minute" / "Minutes") next to countdown digits */
@@ -1153,26 +1172,22 @@ textarea:focus {
 
 .spotlight-timer-label {
   display: block;
-  font-family: var(--font-numeric);
-  font-size: 0.72rem;
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: #b91c1c;
   font-weight: 600;
 }
 
-.spotlight-card.is-live .spotlight-timer-label {
-  color: var(--danger);
-}
-
 .spotlight-timer-value {
-  font-family: var(--font-numeric);
+  font-family: var(--font-condensed);
   font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: #b91c1c;
+  line-height: 1.15;
 }
 
 .spotlight-card.is-live .spotlight-timer-value {
@@ -1195,11 +1210,11 @@ textarea:focus {
   color: var(--text-secondary);
 }
 
-/* 2-Column Mobile-Friendly Exam Cards (Rich Highlighted Code Tile + Ended State Distinction) */
+/* Single-Row Exam Cards: Red Condensed Code Tile + Red Condensed Countdown + Matching Enter Tile */
 .routine-rows-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .exam-row {
@@ -1221,7 +1236,7 @@ textarea:focus {
 
 .exam-row.is-live {
   border: 1.5px solid var(--danger-border);
-  box-shadow: 0 2px 10px rgba(185, 28, 28, 0.1);
+  box-shadow: 0 2px 10px rgba(185, 28, 28, 0.12);
 }
 
 .exam-row.is-du-exam {
@@ -1238,10 +1253,10 @@ textarea:focus {
   border-color: #dcdcd6;
 }
 
-/* Rich Highlighted Code Tile */
+/* Bold Tall Condensed Red Code Tile on Left */
 .exam-row-code-tile {
-  width: 72px;
-  min-height: 100%;
+  width: 82px;
+  min-height: 76px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1249,13 +1264,14 @@ textarea:focus {
   justify-content: center;
   text-align: center;
   padding: 10px 6px;
-  background: #1b365d;
+  background: #b91c1c;
   color: #ffffff;
-  font-family: var(--font-numeric);
-  font-size: 0.86rem;
+  font-family: var(--font-condensed);
+  font-size: 1.15rem;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .exam-row.is-du-exam .exam-row-code-tile {
@@ -1264,7 +1280,7 @@ textarea:focus {
 }
 
 .exam-row.is-live .exam-row-code-tile {
-  background: #b91c1c;
+  background: #dc2626;
   color: #ffffff;
 }
 
@@ -1277,30 +1293,25 @@ textarea:focus {
 .exam-row-content {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 12px 13px;
+  padding: 11px 16px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
 }
 
 .exam-row-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .exam-row-name {
-  font-size: 0.96rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text);
   line-height: 1.28;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 
 .exam-row.is-ended .exam-row-name {
@@ -1309,7 +1320,7 @@ textarea:focus {
 
 .exam-row-schedule {
   font-family: var(--font-numeric);
-  font-size: 0.77rem;
+  font-size: 0.81rem;
   font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
@@ -1317,57 +1328,46 @@ textarea:focus {
   text-overflow: ellipsis;
 }
 
-.exam-row-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
-}
-
+/* Red Tall Condensed Countdown Box */
 .exam-row-cd {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
+  justify-content: center;
   gap: 1px;
-  background: var(--accent-tint);
-  border: 1px solid #cbd9eb;
-  padding: 5px 8px;
-  border-radius: 6px;
-  line-height: 1.2;
-}
-
-.exam-row.is-live .exam-row-cd {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 6px 12px;
+  border-radius: 7px;
+  min-width: 146px;
+  line-height: 1.15;
 }
 
 .exam-row.is-du-exam .exam-row-cd {
-  background: #f6efe0;
-  border-color: #e4d1b0;
+  background: #fdf6e9;
+  border-color: #e4cfa9;
 }
 
 .exam-row.is-ended .exam-row-cd {
   background: var(--surface-subtle);
   border-color: var(--border);
+  align-items: center;
 }
 
 .cd-status-label {
-  font-family: var(--font-numeric);
-  font-size: 0.64rem;
-  font-weight: 700;
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
 .cd-status-label.status-upcoming {
-  color: var(--accent);
+  color: #b91c1c;
 }
 
 .exam-row.is-du-exam .cd-status-label.status-upcoming {
@@ -1375,7 +1375,7 @@ textarea:focus {
 }
 
 .cd-status-label.status-live {
-  color: var(--danger);
+  color: #dc2626;
 }
 
 .cd-status-label.status-live::before {
@@ -1383,7 +1383,7 @@ textarea:focus {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--danger);
+  background: #dc2626;
 }
 
 .cd-status-label.status-ended {
@@ -1391,19 +1391,13 @@ textarea:focus {
 }
 
 .cd-main-val {
-  font-family: var(--font-numeric);
+  font-family: var(--font-condensed);
   font-variant-numeric: tabular-nums;
-  font-size: 0.84rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: var(--accent);
+  letter-spacing: 0.03em;
+  color: #b91c1c;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.exam-row.is-live .cd-main-val {
-  color: var(--danger);
 }
 
 .exam-row.is-du-exam .cd-main-val {
@@ -1412,33 +1406,82 @@ textarea:focus {
 
 .cd-main-val.cd-submitted {
   color: var(--live);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
-.exam-enter-btn {
-  min-height: 36px;
-  padding: 0 12px;
-  font-weight: 600;
+/* Matching Full-Height Right ENTER Tile in Distinct Complementary Color */
+.exam-enter-tile {
+  width: 82px;
   flex-shrink: 0;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 6px;
+  font-family: var(--font-condensed);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.exam-enter-tile.tile-default {
+  background: #1b365d;
+  color: #ffffff;
+}
+
+.exam-enter-tile.tile-default:hover {
+  background: #122642;
+}
+
+.exam-enter-tile.tile-live {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.exam-enter-tile.tile-live:hover {
+  background: #0a5851;
+}
+
+.exam-enter-tile.tile-ended {
+  background: #475569;
+  color: #ffffff;
+}
+
+.exam-enter-tile.tile-ended:hover {
+  background: #334155;
+}
+
+.exam-enter-tile.tile-du {
+  background: #f3e6ce;
+  color: #7c4d12;
+  font-size: 0.84rem;
+  cursor: default;
+  border-left: 1px solid #e0c9a0;
+}
+
+.exam-row.is-ended .exam-enter-tile.tile-du {
+  background: #e5e7eb;
+  color: #4b5563;
+  border-left-color: #d1d5db;
 }
 
 .du-exam-tag {
-  font-family: var(--font-numeric);
-  font-size: 0.72rem;
+  font-family: var(--font-condensed);
+  font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
   color: #7c4d12;
   background: #f2e5ce;
   border: 1px solid #dfc599;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 6px;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.exam-row.is-ended .du-exam-tag {
-  background: #e5e7eb;
-  border-color: #d1d5db;
-  color: #4b5563;
 }
 
 /* Highlighted Live MCQ Countdown Banner inside MCQ Submission Card */
@@ -1616,8 +1659,21 @@ textarea:focus {
   margin-bottom: 14px;
 }
 
+.solution-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .solution-header h4 {
-  font-size: 1.08rem;
+  font-size: 1.1rem;
+}
+
+.solution-pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ==================== TIME WARNING POPUP MODAL ==================== */
@@ -2861,63 +2917,61 @@ textarea:focus {
     font-size: 1.24rem;
   }
 
-  /* Mobile 2-Column Compact Cards (Always 2 columns per row!) */
+  /* Single-Row Compact Cards on Mobile: Left Red Code Tile | Center Info & Red Countdown | Right Navy Enter Tile */
   .routine-rows-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .exam-row {
-    flex-direction: column;
-  }
-
   .exam-row-code-tile {
-    width: 100%;
-    min-height: auto;
-    padding: 7px 10px;
-    font-size: 0.82rem;
-    flex-direction: row;
-    justify-content: center;
+    width: 62px;
+    min-height: 76px;
+    padding: 8px 4px;
+    font-size: 0.96rem;
   }
 
   .exam-row-content {
-    padding: 10px;
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 9px 10px;
+    gap: 6px;
   }
 
   .exam-row-name {
-    font-size: 0.88rem;
-    line-height: 1.25;
+    font-size: 0.92rem;
+    line-height: 1.24;
   }
 
   .exam-row-schedule {
-    font-size: 0.71rem;
-  }
-
-  .exam-row-bottom {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    padding-top: 7px;
+    font-size: 0.74rem;
   }
 
   .exam-row-cd {
+    min-width: 0;
     width: 100%;
-    padding: 5px 7px;
+    flex-direction: row;
     align-items: center;
-    text-align: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .cd-status-label {
+    font-size: 0.68rem;
   }
 
   .cd-main-val {
-    font-size: 0.76rem;
+    font-size: 0.96rem;
   }
 
-  .exam-enter-btn,
-  .du-exam-tag {
-    width: 100%;
-    text-align: center;
-    min-height: 34px;
-    font-size: 0.8rem;
+  .exam-enter-tile {
+    width: 62px;
+    padding: 8px 4px;
+    font-size: 0.88rem;
+  }
+
+  .exam-enter-tile.tile-du {
+    font-size: 0.74rem;
   }
 
   /* Modals on Mobile */
@@ -2967,21 +3021,40 @@ textarea:focus {
 
   /* Completed / Answer Sheet Page on Mobile */
   .completed-hero-top {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
   }
 
-  .completed-hero-top .header-btn-group,
-  .solution-header .header-btn-group {
-    width: 100%;
-    display: flex;
+  .solution-header {
     flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .solution-title-row {
+    justify-content: space-between;
+  }
+
+  /* Keep 'নতুন ট্যাবে খুলুন' and 'ফুল স্ক্রিন' ALWAYS side-by-side in 2 columns! */
+  .solution-pdf-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
-  .completed-hero-top .header-btn-group .btn,
-  .solution-header .header-btn-group .btn {
+  .solution-pdf-actions .btn {
     width: 100%;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+
+  .receipt-view-btn {
+    white-space: normal;
+    line-height: 1.25;
+    padding: 6px 8px;
+    min-height: 38px;
+    font-size: 0.76rem;
   }
 
   /* Keep MCQ & Written Receipt Boxes Side-by-Side (2 Columns) even on Mobile! */
