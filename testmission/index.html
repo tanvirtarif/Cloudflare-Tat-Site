@@ -178,7 +178,15 @@
                 <a id="join-batch" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2">
                     <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
                 </a>
+                <button type="button" id="sample-btn" onclick="openSample()" class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🎯</span><span>নমুনা মডেল টেস্ট দিন</span>
+                </button>
             </div>
+        </section>
+
+        <!-- SAMPLE (লগইন ছাড়া নমুনা) -->
+        <section id="v-sample" class="hidden max-w-4xl mx-auto animate-view">
+            <div id="sample-body"></div>
         </section>
 
         <!-- DASHBOARD -->
@@ -287,7 +295,7 @@ const CONFIG = {
 const SESSION_KEY = "tm_session_v3";
 const DRAFT_KEY = "tm_draft_v3";
 const REFRESH_MS = 3 * 60 * 1000;
-const VIEWS = ["v-loading", "v-maint", "v-login", "v-dash", "v-subject", "v-check", "v-exam", "v-result", "v-admin"];
+const VIEWS = ["v-loading", "v-maint", "v-login", "v-sample", "v-dash", "v-subject", "v-check", "v-exam", "v-result", "v-admin"];
 
 const S = { settings: {}, maintenance: false, user: null, subjects: [], topics: [], fetchedAt: 0, subjectId: null, filter: "all", refreshing: false };
 let PENDING = null;   // চেকলিস্ট পেজে নির্বাচিত টপিক
@@ -295,6 +303,8 @@ let EX = null;        // চলমান পরীক্ষা
 let timerHandle = null;
 let memSession = null;
 let toastTimer = null;
+let GUEST = false;    // লগইন ছাড়া নমুনা মোড
+let SAMPLE = null;    // sample.json থেকে আনা বিষয়/টপিক তালিকা ও নমুনা প্রশ্ন
 
 /* --------------------------- ছোট হেল্পার --------------------------- */
 const $ = (id) => document.getElementById(id);
@@ -372,9 +382,9 @@ const currentView = () => document.body.dataset.view;
 
 /** উপরের বারে "ফিরে যান" ও "লগআউট" বাটন দেখানো/লুকানো */
 function updateNav(id) {
-    const inApp = !!S.user && !["v-login", "v-maint", "v-loading"].includes(id);
-    $("nav-logout").classList.toggle("hidden", !inApp);
-    $("nav-back").classList.toggle("hidden", !(inApp && ["v-subject", "v-check", "v-exam", "v-result", "v-admin"].includes(id)));
+    const inApp = (!!S.user || GUEST) && !["v-login", "v-maint", "v-loading"].includes(id);
+    $("nav-logout").classList.toggle("hidden", !(inApp && S.user));
+    $("nav-back").classList.toggle("hidden", !(inApp && ["v-sample", "v-subject", "v-check", "v-exam", "v-result", "v-admin"].includes(id)));
     $("nav-brand-text").classList.toggle("max-sm:hidden", inApp);
     $("nav-tg-text").classList.toggle("max-sm:hidden", inApp);
 }
@@ -407,7 +417,9 @@ function leaveExam() {
     stopTimer();
     clearDraft();
     const sid = EX && EX.subject && EX.subject.id;
+    const guest = !!(EX && EX.guest);
     EX = null;
+    if (guest && !S.user) return withNav("replace", () => showSample());
     withNav("replace", () => (sid && subjectById(sid) ? openSubject(sid, false) : showDashboard()));
 }
 
@@ -418,6 +430,7 @@ async function navBack() {
         if (await confirmBox("পরীক্ষা চলছে। এখন বের হলে উত্তরগুলো জমা হবে না। তবুও বের হবেন?", { okText: "বের হব", danger: true })) leaveExam();
         return;
     }
+    if (!S.user && GUEST) return goBack(v === "v-sample" ? showLogin : () => showSample());
     const fallback = {
         "v-check": () => openSubject(PENDING.subject.id, false),
         "v-result": () => (EX && subjectById(EX.subject.id) ? openSubject(EX.subject.id, false) : showDashboard())
@@ -426,7 +439,7 @@ async function navBack() {
 }
 
 window.addEventListener("popstate", async (e) => {
-    if (!S.user) { try { history.replaceState(null, "", location.pathname); } catch (x) {} return; }
+    if (!S.user && !GUEST) { try { history.replaceState(null, "", location.pathname); } catch (x) {} return; }
     const st = e.state || { v: "dash", base: true, d: 0 };
     if (!$("modal").classList.contains("hidden")) {           // মডাল খোলা থাকলে শুধু মডাল বন্ধ
         history.pushState(CUR, "", stateUrl(CUR));
@@ -440,6 +453,13 @@ window.addEventListener("popstate", async (e) => {
     }
     CUR = st;
     withNav("none", () => {
+        if (!S.user) {                                         // নমুনা (গেস্ট) মোড
+            if (st.v === "sample") showSample();
+            else if (st.v === "check") openCheck(sampleTopic(), "sample");
+            else if (st.v === "exam" || st.v === "result") { EX && EX.submitted ? show("v-result") : showSample(); }
+            else showLogin();
+            return;
+        }
         if (st.v === "dash") {
             if (st.base && currentView() === "v-dash") return showToast("সাইট থেকে বের হতে আবার Back চাপুন", 2500);
             showDashboard();
@@ -467,6 +487,12 @@ function showMaint(err = "") {
 function showLogin(err = "") {
     if (S.maintenance) return showMaint();
     stopTimer();
+    if (GUEST) {                       // নমুনা মোড থেকে বের হওয়া
+        GUEST = false;
+        if (EX && EX.guest) EX = null;
+        CUR = null;
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    }
     $("login-error").textContent = err;
     $("login-error").classList.toggle("hidden", !err);
     show("v-login");
@@ -817,12 +843,12 @@ function clickTopic(id) {
 
 /* --------------------------- চেকলিস্ট --------------------------- */
 function openCheck(t, mode) {
-    const s = subjectById(t.subjectId) || { id: t.subjectId, title: "" };
+    const s = subjectById(t.subjectId) || (mode === "sample" && SAMPLE ? SAMPLE.subject : null) || { id: t.subjectId, title: "" };
     PENDING = { topic: t, subject: s, mode };
     const total = t.qCount;
     const pass = total * (Number(S.settings.passPercent) || 33.33) / 100;
     const neg = Number(S.settings.negativeMark ?? 0.25);
-    const tag = mode === "archive" ? "Archive" : mode === "preview" ? "Admin Preview" : "Live";
+    const tag = mode === "archive" ? "Archive" : mode === "preview" ? "Admin Preview" : mode === "sample" ? "নমুনা" : "Live";
     $("check-body").innerHTML = `
         <div class="text-center">
             <div class="inline-flex flex-wrap items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs sm:text-sm font-bold mb-3">
@@ -847,7 +873,9 @@ function openCheck(t, mode) {
                 ${S.settings.lockAnswers !== false ? `<li><b>বিশেষ সতর্কতা:</b> একবার কোনো অপশন বাছাই করলে তা <b>লক হয়ে যাবে</b>, পরে বদলানো যাবে না।</li>` : ""}
                 <li>কোনো বই, নোট, ইন্টারনেট বা অন্য কারো সাহায্য নেওয়া সম্পূর্ণ নিষিদ্ধ।</li>
                 <li>সময় শেষ হলে উত্তরপত্র <b>স্বয়ংক্রিয়ভাবে সাবমিট</b> হবে। সাবমিটের পর ফলাফল ও ব্যাখ্যা দেখা যাবে।</li>
-                <li>পরীক্ষার মাঝে পেজ রিফ্রেশ হয়ে গেলে আবার লগইন অবস্থায় খুললে পরীক্ষাটি আগের জায়গা থেকে চলবে (সময় থেমে থাকবে না)।</li>
+                ${mode === "sample"
+                    ? `<li>এটি একটি <b>ফ্রি নমুনা পরীক্ষা</b>। ফলাফল কোথাও জমা হবে না, আর পেজ রিফ্রেশ করলে পরীক্ষাটি নতুন করে শুরু করতে হবে।</li>`
+                    : `<li>পরীক্ষার মাঝে পেজ রিফ্রেশ হয়ে গেলে আবার লগইন অবস্থায় খুললে পরীক্ষাটি আগের জায়গা থেকে চলবে (সময় থেমে থাকবে না)।</li>`}
             </ul>
         </div>
 
@@ -871,6 +899,7 @@ const isExamRunning = () => !!(EX && !EX.submitted && currentView() === "v-exam"
 async function beginExam() {
     const ok = [...document.querySelectorAll(".consent-cb")].every((c) => c.checked);
     if (!ok) return $("check-alert").classList.remove("hidden");
+    if (PENDING.mode === "sample") return beginSampleExam();
     const btn = $("start-btn"), txt = btn.textContent;
     btn.disabled = true;
     btn.textContent = "প্রশ্ন লোড হচ্ছে...";
@@ -905,8 +934,8 @@ function startExamView() {
 function letters(q) { return hasBn(q.q + (q.o || []).join("")) ? "কখগঘঙ" : "ABCDE"; }
 
 function renderExam() {
-    $("exam-title").textContent = `${EX.topic.title}${EX.mode === "preview" ? " (Preview)" : EX.mode === "archive" ? " (Archive)" : ""}`;
-    $("exam-sub").textContent = `${S.user.name} · ${EX.subject.title} · পাস নম্বর ${bn(num2(EX.passMark))}`;
+    $("exam-title").textContent = `${EX.topic.title}${EX.mode === "preview" ? " (Preview)" : EX.mode === "archive" ? " (Archive)" : EX.mode === "sample" ? " (নমুনা)" : ""}`;
+    $("exam-sub").textContent = `${S.user ? S.user.name : "নমুনা মডেল টেস্ট"} · ${EX.subject.title} · পাস নম্বর ${bn(num2(EX.passMark))}`;
     $("exam-questions").innerHTML = EX.questions.map((q, qi) => {
         const L = letters(q), en = !hasBn(q.q + q.o.join(""));
         return `
@@ -989,7 +1018,7 @@ async function submitExam(auto) {
     stopTimer();
     showLoading(auto ? "সময় শেষ! উত্তরপত্র জমা হচ্ছে..." : "উত্তরপত্র জমা হচ্ছে ও ফলাফল তৈরি হচ্ছে...");
     const payload = { topicId: EX.topic.id, answers: EX.answers, timeUsedSec: Math.min(EX.durationSec, Math.round((Date.now() - EX.startedAt) / 1000)) };
-    let d = null;
+    let d = EX.guest ? gradeSample() : null;
     for (let i = 0; i < 3 && !d; i++) {
         try { d = await api("submit", payload); }
         catch (e) { await sleep(1500 * (i + 1)); }
@@ -1109,7 +1138,7 @@ function renderResult() {
             <span>📊 ${esc(EX.subject.title)}</span><span>•</span><span>${esc(EX.topic.title)}</span>
         </div>
         <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">পরীক্ষার ফলাফল ও মূল্যায়ন</h2>
-        <div class="font-sans text-xs sm:text-sm font-bold text-slate-600 mt-1 mb-4">${esc(S.user.name)} (ID: ${esc(S.user.username)})</div>
+        <div class="font-sans text-xs sm:text-sm font-bold text-slate-600 mt-1 mb-4">${S.user ? `${esc(S.user.name)} (ID: ${esc(S.user.username)})` : `<span class="font-bengali">🎯 নমুনা মডেল টেস্ট — ফলাফল সংরক্ষিত হয়নি</span>`}</div>
 
         <div class="print-score-box bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 sm:p-6 rounded-2xl my-4">
             <div class="text-xs sm:text-sm text-slate-300">আপনার অর্জিত স্কোর</div>
@@ -1136,9 +1165,10 @@ function renderResult() {
 
         <div class="no-print">
             <button type="button" onclick="filterResult('all');window.print()" class="w-full mt-3 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/25 cursor-pointer">🖨️ ব্যাখ্যাসহ উত্তরপত্র PDF ডাউনলোড / প্রিন্ট</button>
-            <div class="grid ${EX.mode === "archive" ? "grid-cols-2" : "grid-cols-1"} gap-2.5 mt-3">
-                ${EX.mode === "archive" ? `<button type="button" onclick="retakeExam()" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm cursor-pointer">🔁 আবার দিন</button>` : ""}
-                <button type="button" onclick="navBack()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm cursor-pointer">⬅️ অন্যান্য টপিকে ফিরে যান</button>
+            ${EX.guest ? joinBatchCta("পুরো মডেল টেস্ট ব্যাচে সব বিষয়ের সব টপিকের পরীক্ষা দিতে ব্যাচে যুক্ত হোন") : ""}
+            <div class="grid ${EX.mode === "archive" || EX.guest ? "grid-cols-2" : "grid-cols-1"} gap-2.5 mt-3">
+                ${EX.mode === "archive" || EX.guest ? `<button type="button" onclick="retakeExam()" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm cursor-pointer">🔁 আবার দিন</button>` : ""}
+                <button type="button" onclick="navBack()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm cursor-pointer">⬅️ ${EX.guest ? "সব বিষয় ও টপিক দেখুন" : "অন্যান্য টপিকে ফিরে যান"}</button>
             </div>
         </div>`;
 }
@@ -1158,8 +1188,181 @@ function filterResult(k) {
 }
 
 function retakeExam() {
+    if (EX.guest) return openCheck(sampleTopic(), "sample");
     const t = topicById(EX.topic.id);
     if (t) openCheck(t, t.mode === "archive" ? "archive" : t.mode);
+}
+
+/* =====================================================================
+ *  নমুনা মডেল টেস্ট (লগইন ছাড়া)
+ *  বিষয়/টপিকের তালিকা ও নমুনা প্রশ্ন আসে /testmission/sample.json থেকে।
+ *  শুধু নমুনা টপিকটি খোলা যায়, বাকি সব টপিকে চাপলে ব্যাচে যুক্ত হওয়ার বার্তা আসে।
+ * ===================================================================== */
+const SAMPLE_URL = "/testmission/sample.json";
+
+async function loadSample() {
+    if (SAMPLE) return true;
+    try {
+        const res = await fetch(SAMPLE_URL, { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        const subjects = d.subjects || [];
+        const sm = d.sample || {};
+        SAMPLE = {
+            subjects,
+            subject: subjects.find((s) => s.id === sm.subjectId) || { id: sm.subjectId || "sample", title: "" },
+            topicTitle: sm.topicTitle || "নমুনা টপিক",
+            questions: sm.questions || []
+        };
+        return SAMPLE.questions.length > 0;
+    } catch (e) { SAMPLE = null; return false; }
+}
+
+async function openSample() {
+    const btn = $("sample-btn"), html = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "<span>লোড হচ্ছে...</span>";
+    const ok = await loadSample();
+    btn.disabled = false;
+    btn.innerHTML = html;
+    if (!ok) return showToast("নমুনা পরীক্ষা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+    showSample();
+}
+
+function showSample() {
+    if (!SAMPLE) return showLogin();
+    stopTimer();
+    GUEST = true;
+    renderSample();
+    show("v-sample");
+    pushNav({ v: "sample" });
+}
+
+function sampleTopic() {
+    const n = SAMPLE.questions.length;
+    return { id: "sample", subjectId: SAMPLE.subject.id, title: SAMPLE.topicTitle, qCount: n, durationSec: n * (Number(S.settings.secondsPerQuestion) || 20), mode: "archive" };
+}
+function startSample() { openCheck(sampleTopic(), "sample"); }
+
+function beginSampleExam() {
+    const t = PENDING.topic;
+    EX = {
+        subject: PENDING.subject, topic: t, mode: "sample", guest: true,
+        questions: SAMPLE.questions.map(({ id, q, o }) => ({ id, q, o })),
+        answers: {}, durationSec: t.durationSec, startedAt: Date.now(), endAt: Date.now() + t.durationSec * 1000,
+        passMark: t.qCount * (Number(S.settings.passPercent) || 33.33) / 100,
+        negativeMark: Number(S.settings.negativeMark ?? 0.25), lock: S.settings.lockAnswers !== false,
+        submitted: false, submitting: false
+    };
+    startExamView();
+    withNav("replace", () => pushNav({ v: "exam" }));
+}
+
+/** নমুনা পরীক্ষার ফলাফল ব্রাউজারেই হিসাব হয় (সার্ভারে কিছু জমা হয় না) */
+function gradeSample() {
+    let correct = 0, wrong = 0, skipped = 0;
+    const details = {};
+    SAMPLE.questions.forEach((q) => {
+        const sel = EX.answers[q.id];
+        if (sel === undefined) skipped++;
+        else if (sel === q.a) correct++;
+        else wrong++;
+        details[q.id] = { ans: q.a, exp: q.e || "" };
+    });
+    const score = Math.round((correct - wrong * EX.negativeMark) * 100) / 100;
+    return { success: true, total: SAMPLE.questions.length, correct, wrong, skipped, score, passMark: EX.passMark, passed: score >= EX.passMark, negativeMark: EX.negativeMark, details, written: [] };
+}
+
+function joinBatchCta(msg) {
+    return `
+        <div class="mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 text-center">
+            <p class="text-xs sm:text-sm font-semibold text-amber-950 leading-relaxed mb-3">${esc(msg)}</p>
+            <a href="${esc(CONFIG.joinBatchUrl || "#")}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2">
+                <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
+            </a>
+        </div>`;
+}
+
+/** লক করা টপিকে চাপলে */
+function lockedTopic(si, ti) {
+    const s = SAMPLE.subjects[si], t = s && s.topics[ti];
+    if (!t) return;
+    openModal(`
+        <div class="p-6 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 grid place-items-center text-xl">🔒</div>
+            <p class="text-[11px] font-bold text-slate-500 mb-1">${esc(s.title)}</p>
+            <h3 class="${hasBn(t[0]) ? "" : "font-sans"} text-base sm:text-lg font-bold text-slate-900 leading-snug">${esc(t[0])}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mt-2">এই টপিকের মডেল টেস্ট দিতে মডেল টেস্ট ব্যাচে যুক্ত হোন।</p>
+            <a href="${esc(CONFIG.joinBatchUrl || "#")}" target="_blank" rel="noopener noreferrer" class="mt-5 w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
+            </a>
+            <button type="button" onclick="closeModal();startSample()" class="mt-2.5 w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-semibold text-xs sm:text-sm cursor-pointer">🎯 আগে ফ্রি নমুনা মডেল টেস্ট দিয়ে দেখুন</button>
+            <button type="button" onclick="closeModal()" class="mt-2 w-full py-2 rounded-xl text-slate-500 hover:text-slate-800 font-semibold text-xs cursor-pointer">বন্ধ করুন</button>
+        </div>`);
+}
+
+function renderSample() {
+    const st = sampleTopic();
+    const sc = color(SAMPLE.subject.color);
+    const total = SAMPLE.subjects.reduce((n, s) => n + (s.topics || []).length, 0);
+    const lock = `<svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+
+    const subjectsHtml = SAMPLE.subjects.map((s, si) => {
+        const c = color(s.color);
+        const isSampleSubj = s.id === SAMPLE.subject.id;
+        const rows = (s.topics || []).map(([title, mode], ti) => {
+            const m = MODE[mode] || MODE.coming;
+            const en = !hasBn(title);
+            if (isSampleSubj && title === SAMPLE.topicTitle) {
+                return `
+                <button type="button" onclick="startSample()" class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-between gap-2.5 text-left cursor-pointer active:scale-[0.99] transition">
+                    <span class="min-w-0 flex items-center gap-2"><span>🎯</span><span class="${en ? "font-sans" : ""} text-[13px] sm:text-sm font-bold text-emerald-950 leading-snug break-words">${esc(title)}</span></span>
+                    <span class="font-sans text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 bg-emerald-600 text-white">ফ্রি</span>
+                </button>`;
+            }
+            return `
+                <button type="button" onclick="lockedTopic(${si},${ti})" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 flex items-center justify-between gap-2.5 text-left cursor-pointer active:scale-[0.99] transition">
+                    <span class="min-w-0 flex items-center gap-2">${lock}<span class="${en ? "font-sans" : ""} text-[13px] sm:text-sm font-semibold text-slate-800 leading-snug break-words">${esc(title)}</span></span>
+                    <span class="font-sans text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${m.pill}">${m.label}</span>
+                </button>`;
+        }).join("");
+        return `
+        <details class="group bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" ${isSampleSubj ? "open" : ""}>
+            <summary class="list-none p-3.5 sm:p-4 flex items-center gap-3 cursor-pointer select-none hover:bg-slate-50">
+                <span class="w-10 h-10 rounded-xl border ${c.chip} grid place-items-center shrink-0">${BOOK_SVG}</span>
+                <span class="flex-1 min-w-0">
+                    <span class="block ${hasBn(s.title) ? "" : "font-sans"} text-sm sm:text-[15px] font-bold text-slate-900 truncate">${esc(s.title)}</span>
+                    <span class="block text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">${s.description ? esc(s.description) + " · " : ""}${bn((s.topics || []).length)}টি টপিক</span>
+                </span>
+                <svg class="w-5 h-5 text-slate-400 transition group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </summary>
+            <div class="px-3 pb-3.5 sm:px-4 sm:pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">${rows}</div>
+        </details>`;
+    }).join("");
+
+    $("sample-body").innerHTML = `
+        <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white rounded-2xl shadow-lg shadow-emerald-700/20 p-5 sm:p-6 mb-5 relative overflow-hidden">
+            <div class="absolute inset-0 academic-pattern"></div>
+            <div class="relative">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] sm:text-xs font-bold">🎯 নমুনা মডেল টেস্ট দিন <span class="font-sans bg-amber-400 text-slate-900 px-1.5 rounded">FREE</span></span>
+                <p class="mt-3 text-xs sm:text-sm text-emerald-100">${esc(SAMPLE.subject.title)}</p>
+                <h2 class="text-lg sm:text-2xl font-extrabold leading-snug">${esc(st.title)}</h2>
+                <p class="mt-1.5 text-xs sm:text-sm text-emerald-100">${bn(st.qCount)}টি প্রশ্ন · ${durLabel(st.durationSec)} · লগইন ছাড়াই দিন, সাথে সাথে ফলাফল ও ব্যাখ্যা</p>
+                <button type="button" onclick="startSample()" class="mt-4 w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-900 font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">▶ নমুনা মডেল টেস্ট শুরু করুন</button>
+            </div>
+        </div>
+
+        <div class="flex items-end justify-between gap-2 mb-3">
+            <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">📚 ব্যাচের সকল বিষয় ও টপিক</h3>
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">${bn(SAMPLE.subjects.length)}টি বিষয় · ${bn(total)}টি টপিক — বিষয়ে চাপ দিয়ে টপিক দেখুন</p>
+            </div>
+            <span class="text-[11px] text-slate-500 shrink-0 inline-flex items-center gap-1">${lock} = ব্যাচ সদস্যদের জন্য</span>
+        </div>
+        <div class="space-y-3">${subjectsHtml}</div>
+
+        ${joinBatchCta("সবগুলো টপিকের মডেল টেস্ট ও লাইভ পরীক্ষায় অংশ নিতে মডেল টেস্ট ব্যাচে যুক্ত হোন")}
+        <button type="button" onclick="showLogin()" class="w-full mt-3 mb-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm cursor-pointer">🔐 ইতোমধ্যে ব্যাচে আছেন? লগইন করুন</button>`;
 }
 
 /* =====================================================================
