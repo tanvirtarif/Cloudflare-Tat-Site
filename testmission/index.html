@@ -175,9 +175,9 @@
                     <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
                     <div class="relative flex justify-center text-xs"><span class="px-2.5 bg-white text-slate-400 text-center">মডেল টেস্ট ব্যাচে যুক্ত হতে নিচের বাটনে ক্লিক করুন</span></div>
                 </div>
-                <a id="join-batch" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                <button type="button" id="join-batch" onclick="showBatchInfo()" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
                     <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
-                </a>
+                </button>
                 <button type="button" id="sample-btn" onclick="openSample()" class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
                     <span>🎯</span><span>নমুনা মডেল টেস্ট দিন</span>
                 </button>
@@ -288,6 +288,15 @@ const CONFIG = {
     telegramChannelUrl: "https://t.me/testmission247",
     contactUrl: "https://t.me/tanvirtarif1",
     joinBatchUrl: "https://t.me/testmission247"
+};
+
+// "মডেল টেস্ট ব্যাচে যুক্ত হোন" চাপলে যে বিবরণ দেখাবে
+const BATCH = {
+    fee: "২৪৯",
+    paymentNumber: "01319493553",
+    paymentMethods: "bKash / Nagad / Rocket / uPay / Cellfin",
+    telegram: "t.me/tanvirtarif1",
+    whatsapp: "+8801319493553"
 };
 
 /* ===================================================================== */
@@ -509,7 +518,6 @@ function showToast(msg, ms = 3500) {
 async function init() {
     $("nav-telegram").href = CONFIG.telegramChannelUrl || "#";
     $("footer-contact").href = CONFIG.contactUrl || "#";
-    $("join-batch").href = CONFIG.joinBatchUrl || "#";
 
     if (!CONFIG.apiUrl || CONFIG.apiUrl.indexOf("PASTE_") === 0) {
         showLoading("সাইট এখনো কনফিগার করা হয়নি: index.html ফাইলের CONFIG.apiUrl-এ Apps Script Web App লিংক বসান।", true);
@@ -1277,27 +1285,110 @@ function joinBatchCta(msg) {
     return `
         <div class="mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 text-center">
             <p class="text-xs sm:text-sm font-semibold text-amber-950 leading-relaxed mb-3">${esc(msg)}</p>
-            <a href="${esc(CONFIG.joinBatchUrl || "#")}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2">
+            <button type="button" onclick="showBatchInfo()" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
                 <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
-            </a>
+            </button>
         </div>`;
+}
+
+/* --------------------------- ব্যাচের বিবরণ ও ভর্তি প্রক্রিয়া --------------------------- */
+async function copyText(text, label = "") {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+        } catch (x) {}
+    }
+    showToast(ok ? `✅ ${label ? label + " " : ""}কপি হয়েছে: ${text.split("\n")[0]}` : "কপি করা যায়নি, হাতে লিখে নিন।", 2500);
+}
+
+function copyRow(icon, label, value, href = "") {
+    return `
+        <div class="flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl p-2.5">
+            <span class="w-9 h-9 rounded-lg bg-slate-100 grid place-items-center shrink-0 text-base">${icon}</span>
+            <div class="flex-1 min-w-0 text-left">
+                <div class="text-[11px] text-slate-500">${esc(label)}</div>
+                ${href
+                    ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="block font-sans text-sm sm:text-[15px] font-bold text-sky-700 hover:underline truncate select-all">${esc(value)}</a>`
+                    : `<div class="font-sans text-sm sm:text-[15px] font-bold text-slate-900 truncate select-all tracking-wide">${esc(value)}</div>`}
+            </div>
+            <button type="button" data-copy="${esc(value)}" data-label="${esc(label)}" onclick="copyText(this.dataset.copy, this.dataset.label)" class="shrink-0 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">📋 কপি</button>
+        </div>`;
+}
+
+function batchInfoHtml() {
+    const B = BATCH;
+    const points = ["বি ইউনিটের সম্পূর্ণ সিলেবাস দ্রুত রিভিশন হয়ে যাবে।", "বি ইউনিটের প্রয়োজনীয় সকল বিষয়ের সকল টপিকের গোছানো প্রস্তুতি।", "ওয়েবসাইটে সহজেই এক্সাম দিয়ে নিজেকে যাচাই করার সুযোগ।", "প্রতিটি প্রশ্নের নির্ভুল উত্তর ও বিস্তারিত ব্যাখ্যা।", "যারা শেষ সময়ে পড়া গুছিয়ে আনতে পারছ না, তাদের জন্য বিশেষ উপযোগী।"];
+    const form = "Name:\nNickname:\nCollege:\nMobile:";
+    return `
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white px-5 pt-5 pb-4 sm:px-6 relative overflow-hidden">
+            <div class="absolute inset-0 academic-pattern"></div>
+            <div class="relative">
+                <p class="font-sans text-[11px] font-bold tracking-wider text-amber-400">TestMission</p>
+                <h3 class="font-sans text-lg sm:text-xl font-extrabold leading-snug">DU B Model Test Exam Batch</h3>
+                <div class="mt-3 inline-flex items-baseline gap-1.5 bg-amber-400 text-slate-900 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-bold">এক্সাম ব্যাচ ফি:</span><span class="text-lg font-extrabold">মাত্র ${esc(B.fee)} টাকা</span>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-5 text-left space-y-4">
+            <ul class="space-y-2">
+                ${points.map((p) => `<li class="flex items-start gap-2 text-[13px] sm:text-sm text-slate-800 leading-relaxed"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-[11px] font-bold shrink-0">✓</span><span>${p}</span></li>`).join("")}
+            </ul>
+
+            <div class="relative rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-yellow-100 p-4 shadow-sm shadow-amber-400/30">
+                <span class="absolute -top-3 left-4 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow">🎁 বিশেষ উপহার</span>
+                <p class="text-[13px] sm:text-sm text-amber-950 leading-relaxed pt-1">এই ব্যাচটির সাথে আমাদের <b class="font-sans">DU Final Model Test</b> ব্যাচটি <span class="font-extrabold text-rose-700 bg-white/70 px-1 rounded">সম্পূর্ণ ফ্রি!</span> যেখানে সম্পূর্ণ ঢাবি বি ইউনিটের আদলে এমসিকিউ ও রিটেনসহ <b>১০টি পূর্ণাঙ্গ মডেল টেস্ট</b> হচ্ছে।</p>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-extrabold text-slate-900 mb-2">📌 ভর্তি প্রক্রিয়া</h4>
+                <p class="text-[13px] sm:text-sm text-slate-700 leading-relaxed">নিচের নম্বরে <b>${esc(B.fee)} টাকা</b> Send Money / Cash In করে <b>শেষ চার ডিজিট</b> অথবা <b>পেমেন্টের স্ক্রিনশট</b>সহ নিচের তথ্যগুলো আমাদের ইনবক্সে পাঠিয়ে দাও:</p>
+                <div class="mt-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 flex items-start justify-between gap-2">
+                    <pre class="font-sans text-[13px] text-slate-800 leading-6 m-0 select-all">${esc(form)}</pre>
+                    <button type="button" data-copy="${esc(form)}" onclick="copyText(this.dataset.copy, 'তথ্যের ফরম')" class="shrink-0 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-slate-500 text-slate-800 text-xs font-bold cursor-pointer">📋 কপি</button>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                ${copyRow("💳", "পেমেন্ট নম্বর", B.paymentNumber)}
+                <p class="text-[11px] sm:text-xs text-emerald-900 font-semibold text-center">${esc(B.paymentMethods)}</p>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-extrabold text-slate-900 mb-2">💬 ইনবক্স করো</h4>
+                <div class="space-y-2">
+                    ${copyRow("✈️", "Telegram", B.telegram, "https://" + B.telegram.replace(/^https?:\/\//, ""))}
+                    ${copyRow("🟢", "WhatsApp", B.whatsapp, "https://wa.me/" + B.whatsapp.replace(/\D/g, ""))}
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-2 text-center">(আরো কিছু জানার থাকলে ইনবক্স করতে পারো।)</p>
+            </div>
+        </div>`;
+}
+
+/** "মডেল টেস্ট ব্যাচে যুক্ত হোন" — ব্যাচের বিবরণ দেখায় (topicLine থাকলে উপরে লক করা টপিকের নাম) */
+function showBatchInfo(topicLine = "") {
+    openModal(`
+        ${topicLine}
+        ${batchInfoHtml()}
+        <div class="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 grid grid-cols-2 gap-2">
+            <a href="https://${esc(BATCH.telegram.replace(/^https?:\/\//, ""))}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm text-center">✈️ Telegram-এ ইনবক্স</a>
+            <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm cursor-pointer">বন্ধ করুন</button>
+        </div>`);
 }
 
 /** লক করা টপিকে চাপলে */
 function lockedTopic(si, ti) {
     const s = SAMPLE.subjects[si], t = s && s.topics[ti];
     if (!t) return;
-    openModal(`
-        <div class="p-6 text-center">
-            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 grid place-items-center text-xl">🔒</div>
-            <p class="text-[11px] font-bold text-slate-500 mb-1">${esc(s.title)}</p>
-            <h3 class="${hasBn(t[0]) ? "" : "font-sans"} text-base sm:text-lg font-bold text-slate-900 leading-snug">${esc(t[0])}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed mt-2">এই টপিকের মডেল টেস্ট দিতে মডেল টেস্ট ব্যাচে যুক্ত হোন।</p>
-            <a href="${esc(CONFIG.joinBatchUrl || "#")}" target="_blank" rel="noopener noreferrer" class="mt-5 w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-                <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
-            </a>
-            <button type="button" onclick="closeModal();startSample()" class="mt-2.5 w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-semibold text-xs sm:text-sm cursor-pointer">🎯 আগে ফ্রি নমুনা মডেল টেস্ট দিয়ে দেখুন</button>
-            <button type="button" onclick="closeModal()" class="mt-2 w-full py-2 rounded-xl text-slate-500 hover:text-slate-800 font-semibold text-xs cursor-pointer">বন্ধ করুন</button>
+    showBatchInfo(`
+        <div class="px-5 pt-5 pb-4 sm:px-6 text-center bg-white">
+            <div class="flex items-center justify-center gap-2 text-[11px] font-bold text-slate-500"><span>🔒</span><span>${esc(s.title)}</span></div>
+            <h3 class="${hasBn(t[0]) ? "" : "font-sans"} mt-1 text-base sm:text-lg font-bold text-slate-900 leading-snug">${esc(t[0])}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">এই টপিকের মডেল টেস্ট দিতে মডেল টেস্ট ব্যাচে যুক্ত হোন 👇</p>
+            <button type="button" onclick="closeModal();startSample()" class="mt-3 w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-semibold text-xs sm:text-sm cursor-pointer">🎯 আগে ফ্রি নমুনা মডেল টেস্ট দিয়ে দেখুন</button>
         </div>`);
 }
 
@@ -1372,6 +1463,7 @@ let modalLocked = false;
 function openModal(html, wide = false) {
     $("modal-panel").className = `relative w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"} bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto animate-view`;
     $("modal-content").innerHTML = html;
+    $("modal-panel").scrollTop = 0;
     $("modal").classList.remove("hidden");
     document.body.classList.add("overflow-hidden");
 }
