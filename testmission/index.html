@@ -175,12 +175,23 @@
                     <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
                     <div class="relative flex justify-center text-xs"><span class="px-2.5 bg-white text-slate-400 text-center">মডেল টেস্ট ব্যাচে যুক্ত হতে নিচের বাটনে ক্লিক করুন</span></div>
                 </div>
-                <button type="button" id="join-batch" onclick="showBatchInfo()" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
-                </button>
-                <button type="button" id="sample-btn" onclick="openSample()" class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span>🎯</span><span>নমুনা মডেল টেস্ট দিন</span>
-                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="join-batch" onclick="showBatchInfo()" class="min-h-[3.25rem] py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.99] border border-amber-300 text-amber-950 font-semibold text-xs sm:text-sm leading-snug text-center transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>📝</span><span>মডেল টেস্ট ব্যাচে যুক্ত হোন</span>
+                    </button>
+                    <button type="button" id="sample-btn" onclick="openSample()" class="min-h-[3.25rem] py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm leading-snug text-center shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>🎯</span><span>নমুনা মডেল টেস্ট দিন</span>
+                    </button>
+                </div>
+                <a id="fmt-portal" href="/testmission_fmt" class="group mt-3 relative w-full overflow-hidden py-3 px-3 rounded-xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-rose-600 hover:brightness-110 active:scale-[0.99] text-white shadow-lg shadow-fuchsia-600/30 ring-2 ring-amber-300 ring-offset-2 ring-offset-white transition flex items-center justify-center gap-2">
+                    <span class="absolute inset-0 academic-pattern opacity-60"></span>
+                    <span class="relative text-xl">🏆</span>
+                    <span class="relative text-left leading-tight">
+                        <span class="block font-sans font-extrabold text-[13px] sm:text-base whitespace-nowrap">DU B Final Model Test Portal</span>
+                        <span class="block text-[11px] text-fuchsia-100 font-medium mt-0.5">MCQ ও রিটেনসহ পূর্ণাঙ্গ মডেল টেস্ট</span>
+                    </span>
+                    <svg class="relative w-5 h-5 text-amber-300 group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
             </div>
         </section>
 
