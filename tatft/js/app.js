@@ -44,7 +44,7 @@
       add: 'Add', mainCurrency: 'Main currency', otherCurrencies: 'Other currencies', rateHint: '1 unit = ? main currency',
       balanceSec: 'Balance', budgetMode: 'Budget mode', monthlyBudget: 'Monthly budget', futureRecurring: 'Future recurring records', general: 'General settings',
       darkTheme: 'Dark theme', language: 'Language', firstDayWeek: 'First day of week', firstDayMonth: 'First day of month', passcode: 'Passcode protection',
-      data: 'Data', exportCsv: 'Export to file (CSV)', backup: 'Create data backup', restore: 'Restore data', clearData: 'Clear data', security: 'Account',
+      importMonefy: 'Import from Monefy (CSV)', data: 'Data', exportCsv: 'Export to file (CSV)', backup: 'Create data backup', restore: 'Restore data', clearData: 'Clear data', security: 'Account',
       changePassword: 'Change password', lastSync: 'Last sync', synced: 'Synced', syncing: 'Syncing…', offline: 'Offline', pending: 'pending',
       saved: 'Saved', deleted: 'Deleted', enterAmount: 'Enter an amount', pickCategory: 'Pick a category', sameAccount: 'Choose two different accounts',
       archived: 'Archived (in use)', confirmDelete: 'Delete this?', unknown: 'Unknown', results: 'results'
@@ -62,7 +62,7 @@
       add: 'যোগ', mainCurrency: 'মূল কারেন্সি', otherCurrencies: 'অন্যান্য কারেন্সি', rateHint: '১ ইউনিট = ? মূল কারেন্সি',
       balanceSec: 'ব্যালান্স', budgetMode: 'বাজেট মোড', monthlyBudget: 'মাসিক বাজেট', futureRecurring: 'ভবিষ্যতের পুনরাবৃত্ত এন্ট্রি', general: 'সাধারণ সেটিংস',
       darkTheme: 'ডার্ক থিম', language: 'ভাষা', firstDayWeek: 'সপ্তাহের প্রথম দিন', firstDayMonth: 'মাসের প্রথম দিন', passcode: 'পাসকোড সুরক্ষা',
-      data: 'ডেটা', exportCsv: 'ফাইলে এক্সপোর্ট (CSV)', backup: 'ব্যাকআপ তৈরি', restore: 'ব্যাকআপ থেকে ফেরত', clearData: 'ডেটা মুছুন', security: 'অ্যাকাউন্ট',
+      importMonefy: 'Monefy থেকে ইম্পোর্ট (CSV)', data: 'ডেটা', exportCsv: 'ফাইলে এক্সপোর্ট (CSV)', backup: 'ব্যাকআপ তৈরি', restore: 'ব্যাকআপ থেকে ফেরত', clearData: 'ডেটা মুছুন', security: 'অ্যাকাউন্ট',
       changePassword: 'পাসওয়ার্ড বদলান', lastSync: 'শেষ সিঙ্ক', synced: 'সিঙ্কড', syncing: 'সিঙ্ক হচ্ছে…', offline: 'অফলাইন', pending: 'বাকি',
       saved: 'সেভ হয়েছে', deleted: 'ডিলিট হয়েছে', enterAmount: 'টাকার পরিমাণ দিন', pickCategory: 'একটি ক্যাটাগরি বাছুন', sameAccount: 'দুটি আলাদা অ্যাকাউন্ট বাছুন',
       archived: 'আর্কাইভ (ব্যবহৃত)', confirmDelete: 'ডিলিট করবেন?', unknown: 'অজানা', results: 'ফলাফল'
@@ -734,6 +734,7 @@
       '<button class="menu-item" id="sCsv"><span>📤</span>' + esc(t('exportCsv')) + '</button>' +
       '<button class="menu-item" id="sBackup"><span>☁️</span>' + esc(t('backup')) + '</button>' +
       '<button class="menu-item" id="sRestore"><span>📥</span>' + esc(t('restore')) + '</button><input type="file" id="sFile" accept=".json,application/json" class="hidden">' +
+      '<button class="menu-item" id="sMonefy"><span>📲</span>' + esc(t('importMonefy')) + '</button><input type="file" id="sMonefyFile" accept=".csv,text/csv" class="hidden">' +
       '<button class="menu-item" id="sClear"><span>🗑️</span>' + esc(t('clearData')) + '</button>' +
       '<div class="section-head">' + esc(t('security')) + '</div>' +
       '<button class="menu-item" id="sSync"><span>🔄</span>' + esc(t('syncNow')) + ' <small class="muted">(' + esc(t('lastSync')) + ': ' + esc(S.lastSync ? new Date(S.lastSync).toLocaleString(locale()) : '—') + ')</small></button>' +
@@ -772,6 +773,12 @@
         await bootstrap(); toast(t('saved')); closePage();
       } catch (e) { handleErr(e); }
     };
+    $('#sMonefy', p).onclick = function () { $('#sMonefyFile', p).click(); };
+    $('#sMonefyFile', p).onchange = async function () {
+      var f = this.files[0]; this.value = '';
+      if (!f) return;
+      try { openMonefyImport(await f.text()); } catch (e) { handleErr(e); }
+    };
     $('#sClear', p).onclick = async function () {
       if (!confirm('Delete ALL entries? This cannot be undone. (Make a backup first.)')) return;
       try {
@@ -796,6 +803,207 @@
       var n = $('#pNew').value;
       if (n !== $('#pNew2').value) return toast('Passwords do not match');
       try { await API.call('changePassword', { oldPassword: $('#pOld').value, newPassword: n }); closeModal(); toast(t('saved')); } catch (e) { handleErr(e); }
+    };
+  }
+
+  /* ------------------------- Monefy CSV import -------------------------- */
+  /* Monefy export: date,account,category,amount,currency,converted amount,currency,description
+     - negative amount = expense, positive = income
+     - "Initial balance 'X'" rows set the account's starting balance
+     - transfers come as "To 'B'" (on account A, negative) and "From 'A'" (on account B, positive) */
+  function parseCsv(text) {
+    text = String(text).replace(/^﻿/, '');
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+    return rows;
+  }
+
+  var NAME_ICONS = [
+    [/food|grocer|bazar|bazaar/i, '🛒'], [/eat|restaurant|cafe|khichuri/i, '🍽️'], [/transport|\bbus\b|train|metro/i, '🚌'], [/taxi|uber|pathao|cng|rickshaw/i, '🚕'],
+    [/health|medic|doctor|hospital/i, '💊'], [/educat|book|school|course|study/i, '📚'], [/communic|phone|mobile|internet/i, '📞'], [/bill/i, '🧾'],
+    [/rent|house|home|utility/i, '🏠'], [/family/i, '👪'], [/cloth|dress/i, '👕'], [/gift/i, '🎁'], [/sadaqah|charity|zakat|donat/i, '🙏'],
+    [/debt|loan/i, '🪙'], [/salary|wage/i, '💼'], [/business|work|freelanc|proc/i, '📈'], [/deposit|interest|credit|saving/i, '🏦'],
+    [/sport|gym/i, '⚽'], [/entertain|movie|game/i, '🎮'], [/toilet|daily need|cosmetic/i, '🧴'], [/wife|zawjah|spouse|husband/i, '💍'], [/car|fuel|petrol/i, '🚗']
+  ];
+  function guessIcon(name, fallback) {
+    for (var i = 0; i < NAME_ICONS.length; i++) if (NAME_ICONS[i][0].test(name)) return NAME_ICONS[i][1];
+    return fallback;
+  }
+  function accIcon(name) {
+    if (/cash/i.test(name)) return '💵';
+    if (/card/i.test(name)) return '💳';
+    if (/bkash|nagad|rocket|upay|mcash|cellfin|pathao|pay|wallet/i.test(name)) return '📱';
+    if (/bank|plc|ltd|dbb|ibb|ebl|city|brac|mtb|prime/i.test(name)) return '🏦';
+    return '👛';
+  }
+
+  /* Builds the import plan (no changes are made here). dateFmt: 'dmy' or 'mdy'. */
+  function planMonefy(text, dateFmt) {
+    var rows = parseCsv(text);
+    var hi = rows.findIndex(function (r) { var j = r.join(',').toLowerCase(); return j.indexOf('account') >= 0 && j.indexOf('category') >= 0 && j.indexOf('amount') >= 0; });
+    if (hi < 0) throw new Error('This does not look like a Monefy CSV (no date/account/category/amount header).');
+    var head = rows[hi].map(function (h) { return h.trim().toLowerCase(); });
+    function col(name, dflt) { var i = head.indexOf(name); return i >= 0 ? i : dflt; }
+    var cDate = head.findIndex(function (h) { return /date|^ate$/.test(h); }); if (cDate < 0) cDate = 0;
+    var cAcc = col('account', 1), cCat = col('category', 2), cAmt = col('amount', 3), cCur = col('currency', 4), cNote = col('description', 7);
+    if (cNote < 0) cNote = 7;
+    var data = rows.slice(hi + 1);
+
+    // detect day/month order if not given
+    var detected = 'dmy';
+    data.forEach(function (r) { var p = String(r[cDate] || '').split(/[\/.\-]/); if (p.length === 3 && p[0].length <= 2 && +p[1] > 12) detected = 'mdy'; });
+    dateFmt = dateFmt || detected;
+    function toYmd(s) {
+      s = String(s || '').trim();
+      var p = s.split(/[\/.\-]/);
+      if (p.length !== 3) return '';
+      if (p[0].length === 4) return p[0] + '-' + pad(+p[1]) + '-' + pad(+p[2]);
+      var y = p[2].length === 2 ? '20' + p[2] : p[2];
+      var d = dateFmt === 'dmy' ? +p[0] : +p[1], m = dateFmt === 'dmy' ? +p[1] : +p[0];
+      if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+      return y + '-' + pad(m) + '-' + pad(d);
+    }
+    function num(s) { var v = Number(String(s || '').replace(/[\s,]/g, '').replace('−', '-')); return isFinite(v) ? v : NaN; }
+
+    var main = S.settings.currency;
+    var accByName = {}, catByKey = {};
+    S.accounts.forEach(function (a) { accByName[a.name.trim().toLowerCase()] = a; });
+    S.categories.forEach(function (c) { catByKey[c.type + '|' + c.name.trim().toLowerCase()] = c; });
+    var newAccs = [], newCats = [], changedAccs = {}, n = 0;
+    function getAcc(name, cur) {
+      name = String(name || '').trim() || 'Imported';
+      var k2 = name.toLowerCase();
+      if (!accByName[k2]) {
+        var a = { id: API.uid('a') + (n++), name: name, icon: accIcon(name), currency: cur || main, initialBalance: 0, includeInTotal: true, order: S.accounts.length + newAccs.length, archived: false };
+        accByName[k2] = a; newAccs.push(a);
+      }
+      return accByName[k2];
+    }
+    function getCat(name, type) {
+      name = String(name || '').trim() || 'Other';
+      var k2 = type + '|' + name.toLowerCase();
+      if (!catByKey[k2]) {
+        var c = { id: API.uid('c') + (n++), name: name, type: type, icon: guessIcon(name, type === 'income' ? '💰' : '🏷️'), color: COLORS[(S.categories.length + newCats.length) % COLORS.length], order: S.categories.length + newCats.length, archived: false };
+        catByKey[k2] = c; newCats.push(c);
+      }
+      return catByKey[k2];
+    }
+
+    var entries = [], initBal = {}, tos = [], froms = [], skipped = [];
+    data.forEach(function (r, i) {
+      var date = toYmd(r[cDate]), amt = num(r[cAmt]), cat = String(r[cCat] || '').trim(), accName = String(r[cAcc] || '').trim();
+      var cur = String(r[cCur] || '').trim().toUpperCase() || main, note = String(r[cNote] || '').trim();
+      if (!date || isNaN(amt)) { skipped.push('Row ' + (hi + i + 2) + ': ' + r.join(',')); return; }
+      var m;
+      if ((m = cat.match(/^initial balance\s*['‘’"](.*)['‘’"]$/i))) {
+        var acc0 = getAcc(accName || m[1], cur);
+        initBal[acc0.id] = (initBal[acc0.id] || 0) + amt; return;
+      }
+      if ((m = cat.match(/^to\s*['‘’"](.*)['‘’"]$/i))) { tos.push({ date: date, amt: Math.abs(amt), from: getAcc(accName, cur), to: getAcc(m[1], cur), note: note }); return; }
+      if ((m = cat.match(/^from\s*['‘’"](.*)['‘’"]$/i))) { froms.push({ date: date, amt: Math.abs(amt), from: getAcc(m[1], cur), to: getAcc(accName, cur), note: note }); return; }
+      if (amt === 0) { skipped.push('Row ' + (hi + i + 2) + ' (zero amount): ' + r.join(',')); return; }
+      var type = amt < 0 ? 'expense' : 'income';
+      entries.push({ date: date, type: type, amount: Math.round(Math.abs(amt) * 100) / 100, category: getCat(cat, type).id, account: getAcc(accName, cur).id, toAccount: '', note: note, recurring: 'none' });
+    });
+    // pair "To" and "From" rows; an unpaired "From" still becomes a transfer
+    var used = {};
+    tos.forEach(function (x) { entries.push({ date: x.date, type: 'transfer', amount: x.amt, category: '', account: x.from.id, toAccount: x.to.id, note: x.note, recurring: 'none' }); });
+    froms.forEach(function (y) {
+      var j = tos.findIndex(function (x, k) { return !used[k] && x.date === y.date && x.from === y.from && x.to === y.to && x.amt === y.amt; });
+      if (j < 0) j = tos.findIndex(function (x, k) { return !used[k] && x.date === y.date && x.from === y.from && x.to === y.to; });
+      if (j >= 0) { used[j] = 1; return; }
+      entries.push({ date: y.date, type: 'transfer', amount: y.amt, category: '', account: y.from.id, toAccount: y.to.id, note: y.note, recurring: 'none' });
+    });
+
+    // skip entries that already exist (so importing the same file twice adds nothing)
+    function sig(e) { return [e.date, e.type, (+e.amount).toFixed(2), e.account, e.category || '', e.toAccount || '', (e.note || '').trim()].join('|'); }
+    var have = {};
+    S.entries.forEach(function (e) { var s = sig(e); have[s] = (have[s] || 0) + 1; });
+    var dup = 0, fresh = [];
+    entries.forEach(function (e) {
+      var s = sig(e);
+      if (have[s]) { have[s]--; dup++; return; }
+      e.id = API.uid('m') + (n++);
+      e.createdAt = new Date().toISOString();
+      fresh.push(e);
+    });
+
+    // starting balances
+    var balList = [];
+    Object.keys(initBal).forEach(function (id) {
+      var a = newAccs.find(function (x) { return x.id === id; }) || S.accounts.find(function (x) { return x.id === id; });
+      var v = Math.round(initBal[id] * 100) / 100;
+      balList.push({ name: a.name, value: v, old: Number(a.initialBalance) || 0 });
+      if ((Number(a.initialBalance) || 0) !== v) {
+        if (newAccs.indexOf(a) >= 0) a.initialBalance = v;
+        else changedAccs[id] = Object.assign({}, a, { initialBalance: v });
+      }
+    });
+
+    var dates = fresh.map(function (e) { return e.date; }).sort();
+    var sum = function (type) { return fresh.filter(function (e) { return e.type === type; }).reduce(function (s, e) { return s + e.amount; }, 0); };
+    return {
+      dateFmt: dateFmt, detected: detected, rows: data.length, entries: fresh, dup: dup, skipped: skipped,
+      newAccs: newAccs, newCats: newCats, changedAccs: Object.keys(changedAccs).map(function (k3) { return changedAccs[k3]; }), balances: balList,
+      from: dates[0], to: dates[dates.length - 1],
+      inc: { n: fresh.filter(function (e) { return e.type === 'income'; }).length, sum: sum('income') },
+      exp: { n: fresh.filter(function (e) { return e.type === 'expense'; }).length, sum: sum('expense') },
+      tr: fresh.filter(function (e) { return e.type === 'transfer'; }).length
+    };
+  }
+
+  function openMonefyImport(text, dateFmt) {
+    var plan;
+    try { plan = planMonefy(text, dateFmt); } catch (e) { return toast(e.message); }
+    var bn = S.settings.lang === 'bn';
+    function li(label, v) { return '<div class="setting"><span>' + esc(label) + '</span><b>' + esc(v) + '</b></div>'; }
+    var html = '<div class="sheet-head"><button class="icon-btn" data-close>✕</button><h2>' + esc(t('importMonefy')) + '</h2></div><div class="sheet-body">' +
+      '<div class="setting"><span>' + (bn ? 'তারিখের ধরন' : 'Date format') + '</span><select class="select" id="mFmt"><option value="dmy"' + (plan.dateFmt === 'dmy' ? ' selected' : '') + '>DD/MM/YYYY</option><option value="mdy"' + (plan.dateFmt === 'mdy' ? ' selected' : '') + '>MM/DD/YYYY</option></select></div>' +
+      li(bn ? 'ফাইলের সারি' : 'Rows in file', plan.rows) +
+      li(bn ? 'সময়' : 'Period', plan.from ? plan.from + ' → ' + plan.to : '—') +
+      li((bn ? 'নতুন আয়' : 'New income') + ' (' + plan.inc.n + ')', money(plan.inc.sum)) +
+      li((bn ? 'নতুন খরচ' : 'New expenses') + ' (' + plan.exp.n + ')', money(plan.exp.sum)) +
+      li(bn ? 'নতুন ট্রান্সফার' : 'New transfers', plan.tr) +
+      li(bn ? 'আগে থেকেই আছে (বাদ যাবে)' : 'Already imported (skipped)', plan.dup) +
+      (plan.skipped.length ? li(bn ? 'পড়া যায়নি (বাদ যাবে)' : 'Unreadable rows (skipped)', plan.skipped.length) : '') +
+      (plan.newAccs.length ? '<label class="field-label">' + (bn ? 'নতুন অ্যাকাউন্ট' : 'New accounts') + ' (' + plan.newAccs.length + ')</label><p class="small">' + plan.newAccs.map(function (a) { return esc(a.icon + ' ' + a.name); }).join(', ') + '</p>' : '') +
+      (plan.newCats.length ? '<label class="field-label">' + (bn ? 'নতুন ক্যাটাগরি' : 'New categories') + ' (' + plan.newCats.length + ')</label><p class="small">' + plan.newCats.map(function (c) { return esc(c.icon + ' ' + c.name + (c.type === 'income' ? ' (+)' : '')); }).join(', ') + '</p>' : '') +
+      (plan.balances.length ? '<label class="field-label">' + (bn ? 'শুরুর ব্যালান্স (Initial balance)' : 'Starting balances (Initial balance)') + '</label><p class="small">' + plan.balances.map(function (b) { return esc(b.name + ': ' + money(b.value)); }).join(' · ') + '</p>' : '') +
+      (plan.skipped.length ? '<details class="small"><summary>' + (bn ? 'বাদ পড়া সারি' : 'Skipped rows') + '</summary><pre style="white-space:pre-wrap">' + esc(plan.skipped.slice(0, 50).join('\n')) + '</pre></details>' : '') +
+      '<p class="muted small">' + (bn ? 'আগের ডেটা মুছবে না, শুধু নতুন এন্ট্রি যোগ হবে। একই ফাইল আবার ইম্পোর্ট করলে ডুপ্লিকেট হবে না।' : 'Nothing is deleted; only new entries are added. Importing the same file again adds no duplicates.') + '</p>' +
+      '<div class="actions"><button class="btn ghost" data-close>' + esc(t('cancel')) + '</button><button class="btn primary" id="mGo"' + (plan.entries.length || plan.changedAccs.length || plan.newAccs.length ? '' : ' disabled') + '>' + (bn ? 'ইম্পোর্ট করুন' : 'Import') + ' (' + plan.entries.length + ')</button></div></div>';
+    var m = showModal(html);
+    $$('[data-close]', m).forEach(function (b) { b.onclick = closeModal; });
+    $('#mFmt', m).onchange = function () { openMonefyImport(text, this.value); };
+    $('#mGo', m).onclick = async function () {
+      var btn = this; btn.disabled = true;
+      try {
+        if (!(await flush())) throw new Error(t('offline'));
+        var accs = plan.newAccs.concat(plan.changedAccs), CH = 1500;
+        await API.call('importData', { mode: 'merge', data: { categories: plan.newCats, accounts: accs, entries: plan.entries.slice(0, CH) } });
+        for (var i = CH; i < plan.entries.length; i += CH) {
+          btn.textContent = Math.round(100 * i / plan.entries.length) + '%';
+          await API.call('importData', { mode: 'merge', data: { entries: plan.entries.slice(i, i + CH) } });
+        }
+        closeModal(); closePage();
+        await bootstrap();
+        toast((bn ? 'ইম্পোর্ট হয়েছে: ' : 'Imported: ') + plan.entries.length);
+      } catch (e) { btn.disabled = false; handleErr(e); }
     };
   }
 
