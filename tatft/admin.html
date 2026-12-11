@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>TATFT — Admin CMS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="login" class="screen login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="logo">🛡️</div>
+      <h1>Admin CMS</h1>
+      <p class="muted">Only the first user in the Users sheet can sign in here.</p>
+      <input id="lgUser" autocomplete="username" required placeholder="Admin username">
+      <input id="lgPass" type="password" autocomplete="current-password" required placeholder="Password">
+      <button class="btn primary" type="submit">Log in</button>
+      <p id="loginErr" class="err"></p>
+      <p id="demoHint" class="muted small hidden">Demo mode — admin login: <b>admin / admin123</b></p>
+      <p class="small"><a class="link" href="index.html">← Back to the app</a></p>
+    </form>
+  </section>
+
+  <div id="admin" class="admin hidden">
+    <header class="admin-head">
+      <h1>🛡️ <span id="siteName">TATFT</span> · Admin CMS</h1>
+      <span id="who" class="small"></span>
+      <a href="index.html">Open app</a>
+      <button class="btn" id="logoutBtn">Log out</button>
+    </header>
+    <nav class="admin-tabs">
+      <button data-tab="dashboard" class="active">📊 Dashboard</button>
+      <button data-tab="users">👥 Users</button>
+      <button data-tab="data">🗂️ User data</button>
+      <button data-tab="site">⚙️ Site settings</button>
+      <button data-tab="log">📜 Activity log</button>
+    </nav>
+    <main class="admin-body" id="body"></main>
+  </div>
+
+  <div id="modal" class="modal hidden"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

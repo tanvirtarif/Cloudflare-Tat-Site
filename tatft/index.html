@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3fa66a">
+  <title>TATFT — Money Manager</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%233fa66a'/><text x='50' y='66' font-size='50' text-anchor='middle' fill='white' font-family='Arial'>৳</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="screen login hidden">
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <div class="logo">৳</div>
+      <h1 id="loginTitle">TATFT</h1>
+      <p class="muted" data-i18n="loginSub">Your money, synced to Google Sheets</p>
+      <input id="lgUser" name="username" autocomplete="username" required data-i18n-ph="username" placeholder="Username">
+      <input id="lgPass" name="password" type="password" autocomplete="current-password" required data-i18n-ph="password" placeholder="Password">
+      <button class="btn primary" type="submit" data-i18n="login">Log in</button>
+      <p id="loginErr" class="err"></p>
+      <p id="demoHint" class="muted small hidden">Demo mode — try <b>demo / demo123</b> or admin <b>admin / admin123</b></p>
+    </form>
+  </section>
+
+  <!-- PIN lock -->
+  <section id="lock" class="screen lock hidden">
+    <div class="lock-card">
+      <div class="logo">🔒</div>
+      <p data-i18n="enterPin">Enter passcode</p>
+      <div id="pinDots" class="pin-dots"><i></i><i></i><i></i><i></i></div>
+      <div id="pinPad" class="pin-pad"></div>
+      <button id="pinForgot" class="link small" data-i18n="forgotPin">Forgot? Log out</button>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <button class="icon-btn" id="btnLeft" aria-label="Filter">☰</button>
+      <div class="title">
+        <div class="brand" id="brand">TATFT</div>
+        <div class="sub" id="subAccount">All accounts</div>
+      </div>
+      <span id="syncBadge" class="sync-badge" title="Sync status">●</span>
+      <button class="icon-btn" id="btnSearch" aria-label="Search">🔍</button>
+      <button class="icon-btn" id="btnTransfer" aria-label="Transfer">⇄</button>
+      <button class="icon-btn" id="btnRight" aria-label="Menu">⋮</button>
+    </header>
+    <div id="announce" class="announce hidden"></div>
+    <div id="demoBar" class="demo-bar hidden">Demo mode — data stays in this browser. Set <code>apiUrl</code> in js/config.js to connect your Google Sheet.</div>
+
+    <nav class="period">
+      <button class="icon-btn" id="prevP">‹</button>
+      <div class="period-labels"><span id="pPrev" class="faded"></span><b id="pCur"></b><span id="pNext" class="faded"></span></div>
+      <button class="icon-btn" id="nextP">›</button>
+    </nav>
+
+    <main id="main">
+      <section id="chartView">
+        <div class="donut-wrap" id="donutWrap"></div>
+      </section>
+      <section id="listView" class="hidden"></section>
+    </main>
+
+    <div class="balance-row">
+      <button id="balanceBtn" class="balance-btn"></button>
+    </div>
+    <div class="fab-row">
+      <button class="fab minus" id="addExpense" aria-label="Add expense">−</button>
+      <button class="fab plus" id="addIncome" aria-label="Add income">+</button>
+    </div>
+  </div>
+
+  <!-- Drawers -->
+  <div id="scrim" class="scrim hidden"></div>
+  <aside id="drawerLeft" class="drawer left">
+    <label class="field-label" data-i18n="account">Account</label>
+    <select id="accFilter" class="select"></select>
+    <div class="period-btns">
+      <button data-p="day" data-i18n="day">Day</button>
+      <button data-p="week" data-i18n="week">Week</button>
+      <button data-p="month" data-i18n="month">Month</button>
+      <button data-p="year" data-i18n="year">Year</button>
+      <button data-p="all" data-i18n="all">All</button>
+      <button data-p="interval" data-i18n="interval">Interval</button>
+      <button data-p="choose" data-i18n="chooseDate">📅 Choose date</button>
+    </div>
+    <div id="intervalBox" class="hidden interval-box">
+      <input type="date" id="ivFrom"><input type="date" id="ivTo">
+      <button class="btn primary" id="ivApply" data-i18n="apply">Apply</button>
+    </div>
+    <input type="date" id="chooseDate" class="hidden">
+  </aside>
+  <aside id="drawerRight" class="drawer right">
+    <div class="menu-user" id="menuUser"></div>
+    <button class="menu-item" data-page="categories"><span>📒</span><b data-i18n="categories">Categories</b></button>
+    <button class="menu-item" data-page="accounts"><span>👛</span><b data-i18n="accounts">Accounts</b></button>
+    <button class="menu-item" data-page="currencies"><span>💱</span><b data-i18n="currencies">Currencies</b></button>
+    <button class="menu-item" data-page="settings"><span>⚙️</span><b data-i18n="settings">Settings</b></button>
+    <a class="menu-item hidden" id="adminLink" href="admin.html"><span>🛡️</span><b>Admin CMS</b></a>
+    <button class="menu-item" id="btnSyncNow"><span>🔄</span><b data-i18n="syncNow">Synchronize</b></button>
+    <button class="menu-item" id="btnLogout"><span>🚪</span><b data-i18n="logout">Log out</b></button>
+  </aside>
+
+  <!-- Full-screen pages (categories, accounts, ...) and modals are rendered here -->
+  <div id="page" class="page hidden"></div>
+  <div id="modal" class="modal hidden"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
