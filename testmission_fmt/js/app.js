@@ -14,6 +14,43 @@
 
   document.addEventListener('DOMContentLoaded', bootstrap);
 
+  /* ---- TestMission পোর্টালের সাথে লগইন যুক্ত রাখা (একই সাইট, তাই localStorage দুই পোর্টালেই পড়া যায়) ---- */
+  const TM = window.TM_CONFIG.TESTMISSION || {};
+
+  /** এখানে লগইনের পর একই আইডি-পাসওয়ার্ডে TestMission পোর্টালেও লগইন করে রাখে; না মিললে কিছুই বদলায় না */
+  async function linkTestMissionLogin(username, password) {
+    if (!TM.API_URL || !TM.SESSION_KEY || !username || !password) return;
+    try {
+      const res = await fetch(TM.API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login', token: '', username, password })
+      });
+      const d = await res.json();
+      if (d && d.success && d.token) {
+        localStorage.setItem(TM.SESSION_KEY, JSON.stringify({ token: d.token, username: d.username, name: d.name, isAdmin: !!d.isAdmin }));
+      }
+    } catch (e) { /* TestMission সার্ভারে সমস্যা হলে শুধু অটো লগইন হবে না */ }
+  }
+
+  /** এখানে লগআউট করলে TestMission পোর্টাল থেকেও লগআউট */
+  function logoutTestMission() {
+    if (!TM.SESSION_KEY) return;
+    try {
+      const s = JSON.parse(localStorage.getItem(TM.SESSION_KEY) || 'null');
+      if (s && s.token && TM.API_URL) {
+        fetch(TM.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'logout', token: s.token })
+        }).catch(() => {});
+      }
+      localStorage.removeItem(TM.SESSION_KEY);
+      if (TM.DRAFT_KEY) localStorage.removeItem(TM.DRAFT_KEY);
+    } catch (e) {}
+  }
+
   async function bootstrap() {
     bindGlobalEvents();
     updateDemoIndicators();
@@ -51,6 +88,7 @@
       document.getElementById('retryBootBtn').addEventListener('click', () => window.location.reload());
       document.getElementById('forceLoginBtn').addEventListener('click', () => {
         Api.clearSession();
+        logoutTestMission();
         window.location.reload();
       });
     }
@@ -132,6 +170,7 @@
     document.getElementById('logoutBtn').addEventListener('click', () => {
       window.TMStudent.stopTicker();
       Api.clearSession();
+      logoutTestMission();
       currentUser = null;
       adminPreviewingStudent = false;
       document.getElementById('loginPassword').value = '';
@@ -186,6 +225,7 @@
       }
 
       Api.saveSession({ username, password }, loginRes.user);
+      if (!Api.isDemoMode()) linkTestMissionLogin(username, password); // অপেক্ষা না করে পেছনে চলবে
 
       if (loginRes.user.role === 'admin') {
         const adminRes = await Api.getAdminData();

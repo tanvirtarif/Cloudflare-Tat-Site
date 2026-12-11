@@ -186,10 +186,7 @@
                 <a id="fmt-portal" href="/testmission_fmt" class="group mt-3 relative w-full overflow-hidden py-3 px-3 rounded-xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-rose-600 hover:brightness-110 active:scale-[0.99] text-white shadow-lg shadow-fuchsia-600/30 ring-2 ring-amber-300 ring-offset-2 ring-offset-white transition flex items-center justify-center gap-2">
                     <span class="absolute inset-0 academic-pattern opacity-60"></span>
                     <span class="relative text-xl">🏆</span>
-                    <span class="relative text-left leading-tight">
-                        <span class="block font-sans font-extrabold text-[13px] sm:text-base whitespace-nowrap">DU B Final Model Test Portal</span>
-                        <span class="block text-[11px] text-fuchsia-100 font-medium mt-0.5">MCQ ও রিটেনসহ পূর্ণাঙ্গ মডেল টেস্ট</span>
-                    </span>
+                    <span class="relative font-sans font-extrabold text-[13px] sm:text-base whitespace-nowrap">DU B Final Model Test Portal</span>
                     <svg class="relative w-5 h-5 text-amber-300 group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             </div>
@@ -298,7 +295,11 @@ const CONFIG = {
 
     telegramChannelUrl: "https://t.me/testmission247",
     contactUrl: "https://t.me/tanvirtarif1",
-    joinBatchUrl: "https://t.me/testmission247"
+    joinBatchUrl: "https://t.me/testmission247",
+
+    // DU B Final Model Test Portal (/testmission_fmt) — একই আইডি-পাসওয়ার্ড হলে দুই পোর্টালে একসাথে লগইন/লগআউট
+    fmtApiUrl: "https://script.google.com/macros/s/AKfycbxemRJuSKhBVXAvqmbbdrVYAIP2dwE_aRpJ3lWho-aCPeEY3gzQCAcg4E-9pj4HozEv/exec",
+    fmtSessionKey: "tm_du_b_session_v3"
 };
 
 // "মডেল টেস্ট ব্যাচে যুক্ত হোন" চাপলে যে বিবরণ দেখাবে
@@ -324,6 +325,7 @@ let timerHandle = null;
 let memSession = null;
 let toastTimer = null;
 let GUEST = false;    // লগইন ছাড়া নমুনা মোড
+let fmtAutoTried = false;
 let SAMPLE = null;    // sample.json থেকে আনা বিষয়/টপিক তালিকা ও নমুনা প্রশ্ন
 
 /* --------------------------- ছোট হেল্পার --------------------------- */
@@ -376,6 +378,26 @@ function getSession() {
 }
 function saveSession(s) { memSession = s; try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
 function clearSession() { memSession = null; S.user = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+/* ---- FMT পোর্টালের সাথে লগইন যুক্ত রাখা (একই সাইট, তাই localStorage দুই পোর্টালেই পড়া যায়) ---- */
+function getFmtAuth() {
+    try { const s = JSON.parse(localStorage.getItem(CONFIG.fmtSessionKey) || "null"); if (s && s.auth && s.auth.username && s.auth.password) return s.auth; } catch (e) {}
+    return null;
+}
+/** testmission-এ লগইনের পর একই আইডি-পাসওয়ার্ডে FMT পোর্টালেও লগইন করে রাখে; না মিললে কিছুই বদলায় না */
+async function linkFmtLogin(username, password) {
+    if (!CONFIG.fmtApiUrl || !username || !password) return;
+    try {
+        const res = await fetch(CONFIG.fmtApiUrl, {
+            method: "POST", redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "login", username, password })
+        });
+        const d = await res.json();
+        if (d && d.ok && d.user) localStorage.setItem(CONFIG.fmtSessionKey, JSON.stringify({ auth: { username, password }, user: d.user }));
+    } catch (e) { /* FMT সার্ভারে সমস্যা হলে শুধু অটো লগইন হবে না */ }
+}
+function clearFmtSession() { try { localStorage.removeItem(CONFIG.fmtSessionKey); } catch (e) {} }
 
 /* --------------------------- API --------------------------- */
 async function api(action, data = {}) {
@@ -562,6 +584,14 @@ async function sync(navigate) {
         return true;
     }
     if (!d.sessionValid && getSession()) clearSession();
+    // FMT পোর্টালে লগইন করা থাকলে সেই আইডি-পাসওয়ার্ডে এখানেও অটো লগইনের চেষ্টা (প্রতি পেজ লোডে একবার)
+    if (navigate && !d.maintenance && !getSession() && !fmtAutoTried) {
+        fmtAutoTried = true;
+        const fa = getFmtAuth();
+        if (fa) {
+            try { const r = await doLogin(fa.username, fa.password); if (r && r.success) return true; } catch (e) {}
+        }
+    }
     S.user = null;
     if (navigate || ["v-dash", "v-subject", "v-admin"].includes(currentView())) {
         d.maintenance ? showMaint() : showLogin();
@@ -602,6 +632,7 @@ async function doLogin(username, password) {
     const d = await api("login", { username, password });
     if (d.success && d.token) {
         saveSession({ token: d.token, username: d.username, name: d.name, isAdmin: !!d.isAdmin });
+        linkFmtLogin(username, password);   // অপেক্ষা না করে পেছনে চলবে
         showLoading("লোড হচ্ছে...");
         await sync(true);
         showToast(d.isAdmin ? `অ্যাডমিন মোডে স্বাগতম, ${d.name}!` : `স্বাগতম, ${d.name}!`);
@@ -653,6 +684,7 @@ async function logout() {
     stopTimer();
     api("logout").catch(() => {});
     clearSession();
+    clearFmtSession();   // FMT পোর্টাল থেকেও লগআউট
     clearDraft();
     EX = null;
     ["username", "password", "maint-username", "maint-password"].forEach((id) => { $(id).value = ""; });
