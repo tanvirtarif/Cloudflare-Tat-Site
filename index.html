@@ -3,313 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tanvir Tarif</title>
+    <meta name="robots" content="noindex">
+    <title>Under Maintenance | Tanvir Tarif</title>
     <style>
-        /* ফন্ট ইমপোর্ট */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;500;700;800&display=swap');
-
-        /* বেসিক রিসেট */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Bengali:wght@400;600;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
         body {
             font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
-            background-color: #FAFAFA; /* আলী আবদাল স্টাইল সফট ব্যাকগ্রাউন্ড */
+            background: #FAFAFA;
             color: #222;
-            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
             -webkit-font-smoothing: antialiased;
         }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 5%;
-        }
-
-        /* ন্যাভিগেশন বার */
-        header {
-            padding: 30px 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: #111;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 30px;
-        }
-
-        nav a {
-            font-size: 1rem;
-            font-weight: 500;
-            color: #555;
-            transition: color 0.2s ease;
-        }
-
-        nav a:hover {
-            color: #000;
-        }
-
-        /* হিরো সেকশন (টু-কলাম লেআউট) */
-        .hero {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 50px;
-            padding: 80px 0;
-            min-height: 75vh;
-        }
-
-        .hero-text {
-            flex: 1;
-        }
-
-        .hero-text h1 {
-            font-size: clamp(2.5rem, 4vw, 4rem);
-            font-weight: 800;
-            line-height: 1.1;
-            margin-bottom: 20px;
-            color: #111;
-        }
-
-        .hero-text p {
-            font-size: 1.15rem;
-            color: #444;
-            margin-bottom: 30px;
-            max-width: 500px;
-        }
-
-        /* নিউজলেটার ফর্ম (আলী আবদাল সিগনেচার স্টাইল) */
-        .newsletter-form {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            max-width: 450px;
-        }
-
-        .newsletter-form input {
-            flex: 1;
-            padding: 15px 20px;
-            font-size: 1rem;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        .newsletter-form input:focus {
-            border-color: #111;
-        }
-
-        .btn-primary {
-            padding: 15px 30px;
-            background-color: #111;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            white-space: nowrap;
-        }
-
-        .btn-primary:hover {
-            background-color: #333;
-            transform: translateY(-2px);
-        }
-
-        /* হিরো ইমেজ */
-        .hero-image {
-            flex: 1;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .hero-image img {
-            width: 100%;
-            max-width: 400px;
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-            object-fit: cover;
-        }
-
-        /* সেকশন টাইটেল */
-        .section-title {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 40px;
-            color: #111;
-        }
-
-        /* প্রজেক্টস / কোর্স সেকশন */
-        .initiatives {
-            padding: 60px 0;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-        }
-
         .card {
-            background: #fff;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02), 0 10px 15px rgba(0,0,0,0.03);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid #f0f0f0;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
-        }
-
-        .card h3 {
-            font-size: 1.4rem;
-            margin-bottom: 12px;
-            color: #111;
-        }
-
-        .card p {
-            color: #555;
-            font-size: 0.95rem;
-            margin-bottom: 20px;
-        }
-
-        .card-link {
-            font-weight: 600;
-            color: #111;
-            font-size: 0.95rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .card-link:hover {
-            text-decoration: underline;
-        }
-
-        /* ফুটার */
-        footer {
+            max-width: 560px;
+            width: 100%;
             text-align: center;
-            padding: 60px 0 40px;
-            margin-top: 50px;
-            color: #777;
-            font-size: 0.9rem;
-            border-top: 1px solid #eaeaea;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 48px 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
-
-        /* রেস্পন্সিভ ডিজাইন */
-        @media (max-width: 850px) {
-            .hero {
-                flex-direction: column-reverse;
-                text-align: center;
-                padding: 40px 0;
-            }
-            .hero-text p {
-                margin: 0 auto 30px;
-            }
-            .newsletter-form {
-                margin: 20px auto 0;
-                flex-direction: column;
-            }
-            .btn-primary {
-                width: 100%;
-            }
-            .hero-image {
-                justify-content: center;
-            }
-            nav ul {
-                gap: 15px;
-            }
+        .icon { font-size: 48px; margin-bottom: 20px; }
+        h1 { font-size: clamp(24px, 5vw, 32px); font-weight: 800; margin-bottom: 12px; }
+        h2 { font-size: clamp(18px, 4vw, 22px); font-weight: 600; color: #444; margin-bottom: 20px; }
+        p { color: #666; line-height: 1.7; }
+        .divider { width: 60px; height: 3px; background: #222; border-radius: 3px; margin: 24px auto; }
+        footer { margin-top: 32px; font-size: 13px; color: #999; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #111; color: #eee; }
+            .card { background: #1a1a1a; border-color: #2a2a2a; }
+            h2 { color: #ccc; }
+            p { color: #aaa; }
+            .divider { background: #eee; }
         }
     </style>
 </head>
 <body>
-
-    <div class="container">
-        <!-- হেডার -->
-        <header>
-            <div class="logo">Tanvir.</div>
-            <nav>
-                <ul>
-                    <li><a href="#about">About</a></li>
-                    <li><a href="blog.html">Blog</a></li>
-                    <li><a href="#initiatives">Initiatives</a></li>
-                </ul>
-            </nav>
-        </header>
-
-        <!-- হিরো সেকশন -->
-        <main class="hero">
-            <div class="hero-text">
-                <h1>হ্যালো, আমি তানভীর।</h1>
-                <p>আমি ঢাকা বিশ্ববিদ্যালয়ের আইন বিভাগের একজন শিক্ষার্থী, অ্যাকাডেমিক মেন্টর এবং কন্টেন্ট ক্রিয়েটর। আমি আইন, শিক্ষাদান কৌশল এবং প্রোডাক্টিভিটি নিয়ে কাজ করি।</p>
-                
-                <!-- নিউজলেটার সাইনআপ (আলী আবদাল ভাইব) -->
-                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: -10px; color: #111;">আমার সাপ্তাহিক ইনসাইটস পেতে যুক্ত হোন:</p>
-                <form class="newsletter-form" onsubmit="event.preventDefault();">
-                    <input type="email" placeholder="আপনার ইমেইল এড্রেস" required>
-                    <button type="submit" class="btn-primary">সাবস্ক্রাইব</button>
-                </form>
-            </div>
-            
-            <div class="hero-image">
-                <!-- আপনার একটি সুন্দর পোর্ট্রেট ছবি এখানে যুক্ত করুন -->
-                <img src="myphoto.png" alt="Tanvir Tarif">
-            </div>
-        </main>
-
-        <!-- প্রজেক্ট ও উদ্যোগ সেকশন -->
-        <section id="initiatives" class="initiatives">
-            <h2 class="section-title">আমার উদ্যোগসমূহ</h2>
-            <div class="grid">
-                
-                <div class="card">
-                    <h3>Jawhar Academy</h3>
-                    <p>বিশ্ববিদ্যালয় ভর্তিচ্ছু ও অ্যাকাডেমিক শিক্ষার্থীদের জন্য একটি আধুনিক অনলাইন এডুকেশনাল প্ল্যাটফর্ম। এখানে মানসম্মত কোর্স এবং মেন্টরশিপ প্রদান করা হয়।</p>
-                    <a href="#" class="card-link">বিস্তারিত দেখুন &rarr;</a>
-                </div>
-
-                <div class="card">
-                    <h3>Project Consistency</h3>
-                    <p>শিক্ষার্থীদের প্রস্তুতির ধারাবাহিকতা ধরে রাখার জন্য ডিজাইন করা একটি ২০০ দিনের লাগাতার প্র্যাকটিস প্রোগ্রাম এবং রুটিন-ভিত্তিক গাইডলাইন।</p>
-                    <a href="#" class="card-link">প্রোগ্রামে যুক্ত হোন &rarr;</a>
-                </div>
-
-                <div class="card">
-                    <h3>Digital Strategy</h3>
-                    <p>সোশ্যাল মিডিয়া প্ল্যাটফর্মগুলোতে (ফেসবুক, ইন্সটাগ্রাম, টেলিগ্রাম) অর্গানিক গ্রোথ, কন্টেন্ট প্ল্যানিং এবং অডিয়েন্স এঙ্গেজমেন্ট নিয়ে কাজ ও পরামর্শ।</p>
-                    <a href="blog.html" class="card-link">আর্টিকেল পড়ুন &rarr;</a>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ফুটার -->
-        <footer>
-            <p>&copy; 2026 Tanvir Tarif. All rights reserved.</p>
-        </footer>
-    </div>
-
+    <main class="card">
+        <div class="icon" aria-hidden="true">🛠️</div>
+        <h1>This site is under maintenance</h1>
+        <p>We're making some improvements. We'll be back soon.</p>
+        <div class="divider"></div>
+        <h2>সাইটটির রক্ষণাবেক্ষণের কাজ চলছে</h2>
+        <p>কিছু উন্নয়নের কাজ চলছে। খুব শিগগিরই আবার ফিরে আসছি।</p>
+        <footer>© 2026 Tanvir Tarif</footer>
+    </main>
 </body>
 </html>
