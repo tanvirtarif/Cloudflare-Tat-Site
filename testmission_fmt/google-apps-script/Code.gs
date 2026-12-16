@@ -531,7 +531,7 @@ function getWrittenResultsForUser_(username) {
   if (!target || !WRITTEN_RESULTS_SPREADSHEET_ID) return {};
 
   const cache = CacheService.getScriptCache();
-  const cacheKey = 'wr_v1_' + target.replace(/[^a-z0-9_\-]/g, '_');
+  const cacheKey = 'wr_v2_' + target.replace(/[^a-z0-9_\-]/g, '_');
   const cached = cache.get(cacheKey);
   if (cached) {
     try { return JSON.parse(cached); } catch (e) { /* পুনরায় পড়া হবে */ }
@@ -543,17 +543,30 @@ function getWrittenResultsForUser_(username) {
   const out = {};
   if (data.length >= 2) {
     const headers = data[0].map(function (h) { return String(h || '').trim(); });
-    const idx = function (name) { return headers.indexOf(name); };
-    const cUser = idx('username');
-    const cTest = idx('testId');
-    const cShow = idx('পোর্টালে দেখাও');
-    const cName = idx('নাম');
-    const cTotal = idx('মোট');
-    const cOutOf = idx('যত নম্বরের মধ্যে');
-    const cStatus = idx('অবস্থা');
-    const cFeedback = idx('শিক্ষার্থীর জন্য মন্তব্য');
-    const cNotes = idx('প্রশ্নভিত্তিক নোট');
-    const cFmt = idx('FMT');
+    // হেডারের নাম বদলালেও যেন কাজ করে: বড়-ছোট হাতের অক্ষর ও ফাঁকা জায়গা উপেক্ষা করা হয়,
+    // আর প্রতিটি কলামের কয়েকটি বিকল্প নাম গ্রহণ করা হয় (যেমন 'মোট' বা 'Total')।
+    const norm = function (h) { return String(h || '').toLowerCase().replace(/\s+/g, ''); };
+    const normHeaders = headers.map(norm);
+    const idx = function () {
+      for (let a = 0; a < arguments.length; a++) {
+        const k = normHeaders.indexOf(norm(arguments[a]));
+        if (k >= 0) return k;
+      }
+      return -1;
+    };
+    const cUser = idx('username', 'ইউজারনেম', 'user');
+    const cTest = idx('testId', 'test id', 'টেস্ট আইডি');
+    const cShow = idx('পোর্টালে দেখাও', 'show on portal', 'show', 'portal');
+    const cName = idx('নাম', 'name', 'student name');
+    const cTotal = idx('মোট', 'total', 'total marks', 'মোট নম্বর', 'প্রাপ্ত নম্বর', 'obtained');
+    const cOutOf = idx('যত নম্বরের মধ্যে', 'out of', 'full marks', 'পূর্ণমান');
+    const cStatus = idx('অবস্থা', 'status');
+    const cFeedback = idx('শিক্ষার্থীর জন্য মন্তব্য', 'মন্তব্য', 'feedback', 'comment', 'comments');
+    const cNotes = idx('প্রশ্নভিত্তিক নোট', 'question notes', 'notes');
+    const cFmt = idx('FMT', 'test', 'টেস্ট');
+    if (cUser < 0 || cTest < 0 || cShow < 0 || cTotal < 0) {
+      console.error('Written results: দরকারি হেডার পাওয়া যায়নি', JSON.stringify({ cUser: cUser, cTest: cTest, cShow: cShow, cTotal: cTotal, headers: headers }));
+    }
 
     if (cUser >= 0 && cTest >= 0 && cShow >= 0 && cTotal >= 0) {
       for (let i = 1; i < data.length; i++) {

@@ -853,7 +853,7 @@ window.TMStudent = (function () {
     const marksHtml = marks.length ? `
       <div class="wr-marks-grid">
         ${marks.map((m) => `
-          <div class="wr-mark-cell ${/মোট/.test(m.label) ? 'is-subtotal' : ''}">
+          <div class="wr-mark-cell ${/মোট|total/i.test(m.label) ? 'is-subtotal' : ''}">
             <span class="wr-mark-label">${U.escapeHtml(m.label)}</span>
             <span class="wr-mark-value">${m.value !== '' ? U.escapeHtml(m.value) : '—'}</span>
           </div>
