@@ -287,7 +287,7 @@ function handleLogin_(username, password) {
   if (!user) {
     return { ok: false, error: 'ইউজারনেইম অথবা পাসওয়ার্ড সঠিক নয়।' };
   }
-  const subsMap = getUserSubmissionsMap_(user.username);
+  const subsMap = attachWrittenResults_(user.username, getUserSubmissionsMap_(user.username));
   return {
     ok: true,
     serverTime: new Date().toISOString(),
