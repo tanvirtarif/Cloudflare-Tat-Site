@@ -324,6 +324,7 @@ window.TMStudent = (function () {
             <div class="exam-row-info">
               <span class="exam-row-name">${U.escapeHtml(test.title)}</span>
               <span class="exam-row-schedule">${U.escapeHtml(compactDateDay)} • ${U.escapeHtml(startTimeStr)}</span>
+              ${subs.writtenResult ? `<span class="wr-row-badge">লিখিত ফলাফল: ${U.escapeHtml(subs.writtenResult.total)}${subs.writtenResult.outOf ? '/' + U.escapeHtml(subs.writtenResult.outOf) : ''}</span>` : ''}
             </div>
             <div class="exam-row-right-col">
               <div class="exam-row-cd" data-row-cd="${U.escapeHtml(test.id)}">${formatRowCountdownHtml(state, isSubmitted)}</div>
@@ -843,6 +844,50 @@ window.TMStudent = (function () {
 
   /* ==================== SUBMISSION SUCCESS / EXAM ENDED & DIRECT SAMPLE ANSWER PAGE ==================== */
 
+  /* ==================== WRITTEN RESULT (লিখিত অংশের মূল্যায়ন) ==================== */
+
+  function renderWrittenResultCard(result) {
+    if (!result || !result.total) return '';
+    const nl2br = (txt) => U.escapeHtml(txt || '').replace(/\n/g, '<br>');
+    const marks = (result.marks || []).filter((m) => m && m.label);
+    const marksHtml = marks.length ? `
+      <div class="wr-marks-grid">
+        ${marks.map((m) => `
+          <div class="wr-mark-cell ${/মোট/.test(m.label) ? 'is-subtotal' : ''}">
+            <span class="wr-mark-label">${U.escapeHtml(m.label)}</span>
+            <span class="wr-mark-value">${m.value !== '' ? U.escapeHtml(m.value) : '—'}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    return `
+      <div class="written-result-card">
+        <div class="wr-head">
+          <h4>লিখিত অংশের মূল্যায়ন</h4>
+          <div class="wr-total">
+            <span class="wr-total-num">${U.escapeHtml(result.total)}</span>
+            ${result.outOf ? `<span class="wr-total-outof">/ ${U.escapeHtml(result.outOf)}</span>` : ''}
+          </div>
+        </div>
+        ${result.isPartial ? `<div class="info-note wr-partial-note">খাতার কিছু অংশ পড়া যায়নি, তাই যতটুকু পড়া গেছে তার উপর নম্বর দেওয়া হয়েছে।</div>` : ''}
+        ${marksHtml}
+        ${result.feedback ? `
+          <div class="wr-section">
+            <div class="wr-section-title">মন্তব্য</div>
+            <p class="wr-feedback">${nl2br(result.feedback)}</p>
+          </div>
+        ` : ''}
+        ${result.notes ? `
+          <details class="wr-section wr-notes">
+            <summary class="wr-section-title">প্রশ্নভিত্তিক বিস্তারিত</summary>
+            <p class="wr-feedback">${nl2br(result.notes)}</p>
+          </details>
+        ` : ''}
+      </div>
+    `;
+  }
+
   function renderSubmissionSuccessPage(container, test, subs, isTimeEndedWithoutSubmit) {
     const mcqSub = subs.mcq || null;
     const writtenSub = subs.written || null;
@@ -901,6 +946,8 @@ window.TMStudent = (function () {
             ${renderPartReceiptBox('Written', writtenSub, 'viewSubmittedWrittenBtn')}
           </div>
         </div>
+
+        ${renderWrittenResultCard(subs.writtenResult)}
 
         <!-- Direct Embedded Sample Answer Preview with Compact Same-Line Full Screen & New Tab Buttons -->
         <div class="solution-section-card">

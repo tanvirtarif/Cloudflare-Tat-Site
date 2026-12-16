@@ -3252,3 +3252,66 @@ textarea:focus {
     min-height: 26px;
   }
 }
+
+
+/* ==================== WRITTEN RESULT CARD ==================== */
+.written-result-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--live);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 16px;
+}
+.wr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wr-head h4 { font-size: 1.06rem; margin: 0; color: var(--text); }
+.wr-total { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-numeric); }
+.wr-total-num { font-size: 1.7rem; font-weight: 700; color: var(--live); }
+.wr-total-outof { font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); }
+.wr-partial-note { margin-bottom: 12px; }
+.wr-marks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wr-mark-cell {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.wr-mark-cell.is-subtotal { background: var(--live-bg); border-color: var(--live-border); }
+.wr-mark-label { font-size: 0.72rem; color: var(--text-secondary); text-align: center; line-height: 1.2; }
+.wr-mark-value { font-family: var(--font-numeric); font-weight: 700; font-size: 0.95rem; color: var(--text); }
+.wr-section { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+.wr-section-title { font-weight: 600; font-size: 0.9rem; color: var(--text); margin-bottom: 6px; cursor: default; }
+.wr-notes .wr-section-title { cursor: pointer; }
+.wr-feedback { font-size: 0.9rem; line-height: 1.65; color: var(--text); margin: 0; white-space: normal; }
+.wr-row-badge {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--live);
+  background: var(--live-bg);
+  border: 1px solid var(--live-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  width: fit-content;
+}
+@media (max-width: 600px) {
+  .written-result-card { padding: 14px; }
+  .wr-marks-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+}

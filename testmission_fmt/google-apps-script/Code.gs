@@ -167,7 +167,7 @@ function doPost(e) {
     }
 
     if (action === 'getDashboard') {
-      const subsMap = getUserSubmissionsMap_(authUser.username);
+      const subsMap = attachWrittenResults_(authUser.username, getUserSubmissionsMap_(authUser.username));
       return jsonResponse_({
         ok: true,
         serverTime: new Date().toISOString(),
@@ -499,6 +499,94 @@ function getUserSubmissionsMap_(username) {
     if (!map[s.testId][s.part]) map[s.testId][s.part] = s;
   }
   return map;
+}
+
+/* ==================== WRITTEN RESULTS (লিখিত অংশের মূল্যায়ন) ==================== */
+/**
+ * লিখিত খাতার নম্বর ও মন্তব্য আলাদা মার্কশিট থেকে পড়া হয়।
+ * শুধু যে রো-তে "পোর্টালে দেখাও" কলামে টিক দেওয়া, সেটাই শিক্ষার্থী দেখতে পাবে।
+ * মার্কশিটে দরকারি কলাম: username, testId, পোর্টালে দেখাও, মোট, যত নম্বরের মধ্যে, অবস্থা,
+ * শিক্ষার্থীর জন্য মন্তব্য, প্রশ্নভিত্তিক নোট। "নাম" আর "মোট"-এর মাঝের কলামগুলো প্রশ্নভিত্তিক নম্বর।
+ */
+const WRITTEN_RESULTS_SPREADSHEET_ID = '1N685dBNo3yr0uMIJQX0uDRB8bY2khTLGhA6cuG5rgWA';
+const WRITTEN_RESULTS_CACHE_SECONDS = 120;
+
+function attachWrittenResults_(username, subsMap) {
+  const map = subsMap || {};
+  try {
+    const results = getWrittenResultsForUser_(username);
+    Object.keys(results).forEach(function (testId) {
+      if (!map[testId]) map[testId] = {};
+      map[testId].writtenResult = results[testId];
+    });
+  } catch (err) {
+    // মার্কশিট পড়া না গেলে ড্যাশবোর্ড যেন বন্ধ না হয়
+    console.error('Written results read failed: ' + err.message);
+  }
+  return map;
+}
+
+function getWrittenResultsForUser_(username) {
+  const target = String(username || '').trim().toLowerCase();
+  if (!target || !WRITTEN_RESULTS_SPREADSHEET_ID) return {};
+
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'wr_v1_' + target.replace(/[^a-z0-9_\-]/g, '_');
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    try { return JSON.parse(cached); } catch (e) { /* পুনরায় পড়া হবে */ }
+  }
+
+  const ss = SpreadsheetApp.openById(WRITTEN_RESULTS_SPREADSHEET_ID);
+  const sheet = ss.getSheets()[0];
+  const data = sheet.getDataRange().getDisplayValues();
+  const out = {};
+  if (data.length >= 2) {
+    const headers = data[0].map(function (h) { return String(h || '').trim(); });
+    const idx = function (name) { return headers.indexOf(name); };
+    const cUser = idx('username');
+    const cTest = idx('testId');
+    const cShow = idx('পোর্টালে দেখাও');
+    const cName = idx('নাম');
+    const cTotal = idx('মোট');
+    const cOutOf = idx('যত নম্বরের মধ্যে');
+    const cStatus = idx('অবস্থা');
+    const cFeedback = idx('শিক্ষার্থীর জন্য মন্তব্য');
+    const cNotes = idx('প্রশ্নভিত্তিক নোট');
+    const cFmt = idx('FMT');
+
+    if (cUser >= 0 && cTest >= 0 && cShow >= 0 && cTotal >= 0) {
+      for (let i = 1; i < data.length; i++) {
+        const r = data[i];
+        if (String(r[cUser] || '').trim().toLowerCase() !== target) continue;
+        if (String(r[cShow] || '').trim().toUpperCase() !== 'TRUE') continue;
+        const status = cStatus >= 0 ? String(r[cStatus] || '').trim() : '';
+        const total = String(r[cTotal] || '').trim();
+        if (!total) continue;
+
+        const marks = [];
+        if (cName >= 0) {
+          for (let c = cName + 1; c < cTotal; c++) {
+            marks.push({ label: headers[c], value: String(r[c] || '').trim() });
+          }
+        }
+        const testId = String(r[cTest] || '').trim();
+        out[testId] = {
+          testCode: cFmt >= 0 ? String(r[cFmt] || '').trim() : '',
+          total: total,
+          outOf: cOutOf >= 0 ? String(r[cOutOf] || '').trim() : '',
+          status: status,
+          isPartial: status.indexOf('আংশিক') >= 0,
+          marks: marks,
+          feedback: cFeedback >= 0 ? String(r[cFeedback] || '').trim() : '',
+          notes: cNotes >= 0 ? String(r[cNotes] || '').trim() : ''
+        };
+      }
+    }
+  }
+
+  try { cache.put(cacheKey, JSON.stringify(out), WRITTEN_RESULTS_CACHE_SECONDS); } catch (e) { /* বড় হলে ক্যাশ বাদ */ }
+  return out;
 }
 
 /* ==================== TESTS CRUD (HEADER-AWARE FOR BACKWARD COMPATIBILITY) ==================== */
