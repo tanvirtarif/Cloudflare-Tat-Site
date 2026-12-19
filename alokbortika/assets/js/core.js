@@ -919,7 +919,7 @@ var EduCore = (function () {
 
     if (!user) {
       ctx.db.cachePut(failKey, String(fails + 1), 900);
-      if (role === 'admin') audit(ctx, { name: str(body.id).slice(0, 40), role: 'admin' }, 'loginFailed', 'login', fails + 1 >= 8 ? 'অ্যাকাউন্ট ১৫ মিনিটের জন্য আটকানো হলো' : (fails + 1) + ' বার ভুল');
+      if (role === 'admin') audit(ctx, { name: str(body.id).slice(0, 40), role: 'admin' }, 'ভুল পাসওয়ার্ডে লগইনের চেষ্টা', 'এডমিন লগইন', fails + 1 >= 8 ? 'অ্যাকাউন্ট ১৫ মিনিটের জন্য আটকানো হলো' : (fails + 1) + ' বার ভুল');
       throw err('আইডি অথবা পাসওয়ার্ড সঠিক নয়।', 'BAD_LOGIN');
     }
     ctx.db.cacheRemove(failKey);
@@ -938,7 +938,7 @@ var EduCore = (function () {
     var token = ctx.uuid().replace(/-/g, '') + randomString(16);
     user.exp = Date.parse(ctx.now) + SESSION_SECONDS * 1000;
     user.pwv = pwVersion(storedPw);
-    if (user.role === 'admin' || user.role === 'editor') audit(ctx, user, 'login', 'login', '');
+    if (user.role === 'admin' || user.role === 'editor') audit(ctx, user, 'লগইন', 'এডমিন প্যানেল', '');
     ctx.db.cachePut('sess:' + token, JSON.stringify(user), SESSION_SECONDS);
     return { ok: true, token: token, user: { role: user.role, id: user.id, name: user.name } };
   }

@@ -5,7 +5,7 @@
  * ===================================================================== */
 var EduDemo = (function () {
   'use strict';
-  var STORE_KEY = 'alokbortika-demo-v1';
+  var STORE_KEY = 'alokbortika-demo-v2';
 
   function prng(seed) { // ছোট, নির্দিষ্ট random — প্রতিবার একই ডেমো ডাটা
     return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -263,6 +263,17 @@ var EduDemo = (function () {
       { id: 'M2', name: 'আব্দুল মালেক', phone: '01000555222', email: '', subject: 'বেতন', message: 'বিকাশে বেতন দিলে রসিদ কীভাবে পাব?', createdAt: new Date(today.getTime() - 30 * 3600000).toISOString(), status: 'new' },
       { id: 'M3', name: 'সেলিনা পারভীন', phone: '01000555333', email: '', subject: 'পরিবহন', message: 'উত্তরা ১১ নম্বর সেক্টর থেকে স্কুলবাস যায় কি?', createdAt: new Date(today.getTime() - 80 * 3600000).toISOString(), status: 'read' }
     ];
+
+    // কার্যক্রম লগের কয়েকটা নমুনা সারি
+    var hrsAgo = function (h) { return new Date(today.getTime() - h * 3600000).toISOString(); };
+    data.AuditLog = [
+      ['L1', 50, 'প্রশাসনিক কর্মকর্তা', 'admin', 'ফল প্রকাশ/লক', 'E-AN', 'প্রকাশ'],
+      ['L2', 49, 'প্রশাসনিক কর্মকর্তা', 'admin', 'সেভ', 'নোটিস', 'বার্ষিক পরীক্ষা ' + bnYear + '-এর ফলাফল প্রকাশিত হয়েছে'],
+      ['L3', 30, 'আনোয়ার হোসেন', 'teacher', 'শ্রেণির নোটিস', 'class:ষষ্ঠ শ্রেণি', 'ষষ্ঠ শ্রেণি: বিজ্ঞান মেলার প্রকল্প জমা রবিবারের মধ্যে'],
+      ['L4', 26, 'অফিস সহকারী (ওয়েবসাইট)', 'editor', 'সেভ', 'নিউজ, ব্লগ ও ইভেন্ট', 'জাতীয় বিজ্ঞান মেলায় আমাদের দলের দ্বিতীয় স্থান'],
+      ['L5', 20, 'নুসরাত জাহান মিম', 'teacher', 'নম্বর এন্ট্রি', 'E-TS', 'C10-109 — ১২ জন'],
+      ['L6', 6, 'office', 'admin', 'ভুল পাসওয়ার্ডে লগইনের চেষ্টা', 'এডমিন লগইন', '১ বার ভুল']
+    ].map(function (r) { return { id: r[0], time: hrsAgo(r[1]), user: r[2], role: r[3], action: r[4], target: r[5], detail: r[6] }; });
 
     return data;
   }

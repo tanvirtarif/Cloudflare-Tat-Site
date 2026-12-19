@@ -72,7 +72,7 @@
     return '';
   }
   function initials(name) {
-    var p = str(name).replace(/^(মো\.|মোঃ|md\.?|mohammad|মোহাম্মদ|মাওলানা)\s+/i, '').split(/\s+/);
+    var p = str(name).replace(/^((মো\.|মোঃ|md\.?|mohammad|মোহাম্মদ|মাওলানা|ড\.|ডা\.|dr\.?|ইঞ্জি\.|engr\.?|অধ্যাপক|prof\.?)\s*)+/i, '').split(/\s+/);
     return (p[0] ? p[0].charAt(0) : '?') + (p[1] ? p[1].charAt(0) : '');
   }
   function avatar(name, photo, cls) {
