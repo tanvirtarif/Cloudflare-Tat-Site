@@ -5,5 +5,5 @@
  * This URL is not a secret: every request is still checked with the user's login token.
  */
 window.DH_CONFIG = {
-  apiUrl: ''
+  apiUrl: 'https://script.google.com/macros/s/AKfycbyGGgPmKxjwxHGa2g_lokIxI9t-Ku0lZ-UL4W3q_ZxdfGDgGdrCk9iuJEyuJIfg5qzmzg/exec'
 };
