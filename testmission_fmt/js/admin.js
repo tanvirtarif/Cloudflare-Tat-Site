@@ -457,7 +457,7 @@ window.TMAdmin = (function () {
         <tr>
           <td>${roleBadge}</td>
           <td class="mono-cell"><strong>${U.escapeHtml(u.username)}</strong></td>
-          <td class="mono-cell">${U.escapeHtml(u.password)}</td>
+          <td class="mono-cell">${u.passwordHashed ? '🔒 সুরক্ষিত' : U.escapeHtml(u.password)}</td>
           <td>${U.escapeHtml(u.name || '—')}</td>
           <td class="mono-cell">${U.escapeHtml(u.roll || '—')} / ${U.escapeHtml(u.serial || '—')}</td>
           <td>${statusBadge}</td>
@@ -491,7 +491,11 @@ window.TMAdmin = (function () {
 
     document.getElementById('userOriginalUsername').value = isEdit ? user.username : '';
     document.getElementById('userUsername').value = isEdit ? user.username : '';
-    document.getElementById('userPassword').value = isEdit ? user.password : '';
+    const pwInput = document.getElementById('userPassword');
+    pwInput.value = isEdit ? (user.password || '') : '';
+    // সুরক্ষিত (হ্যাশ করা) পাসওয়ার্ড দেখা যায় না; খালি রাখলে আগেরটাই থাকে
+    pwInput.required = !isEdit;
+    pwInput.placeholder = isEdit ? 'খালি রাখলে আগের পাসওয়ার্ডই থাকবে' : 'পাসওয়ার্ড';
     document.getElementById('userName').value = isEdit ? (user.name || '') : '';
     document.getElementById('userRoll').value = isEdit ? (user.roll || '') : '';
     document.getElementById('userSerial').value = isEdit ? (user.serial || '') : '';
@@ -525,7 +529,7 @@ window.TMAdmin = (function () {
       const session = Api.getSession();
       if (session && originalUsername && session.auth.username.toLowerCase() === originalUsername.toLowerCase()) {
         Api.saveSession(
-          { username: userData.username, password: userData.password },
+          { username: userData.username, password: userData.password || session.auth.password },
           { ...session.user, username: userData.username, name: userData.name, roll: userData.roll, serial: userData.serial }
         );
       }

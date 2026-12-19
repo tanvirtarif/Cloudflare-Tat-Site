@@ -263,7 +263,7 @@ function verifyCredentials_(username, password) {
 
     if (!rowUser) continue;
 
-    if (rowUser.toLowerCase() === inputUser && rowPass === inputPass) {
+    if (rowUser.toLowerCase() === inputUser && checkPassword_(rowPass, inputPass, sheet, i + 1)) {
       const isFirstUserRow = (i === startRowIndex);
       if (!isFirstUserRow && status === 'inactive') {
         throw new Error('আপনার অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে। এডমিনের সাথে যোগাযোগ করুন।');
@@ -280,6 +280,103 @@ function verifyCredentials_(username, password) {
     }
   }
   return null;
+}
+
+/* ==================== PASSWORD HASHING ====================
+ * Users ট্যাবের password কলামে এখন পাসওয়ার্ড সরাসরি থাকে না, থাকে h$<salt>$<hash>।
+ * হ্যাশে একটা গোপন "pepper" মেশানো থাকে, যেটা শিটে নয়, Script Properties-এ থাকে।
+ * তাই কেউ শুধু শিট দেখলে পাসওয়ার্ড বের করতে পারবে না।
+ * শিটে কেউ সাধারণ লেখায় পাসওয়ার্ড লিখলে (যেমন নতুন শিক্ষার্থী বা পাসওয়ার্ড রিসেট),
+ * সেই শিক্ষার্থী প্রথমবার লগইন করলেই সেটা নিজে থেকে হ্যাশ হয়ে যায়।
+ * সবগুলো একসাথে হ্যাশ করতে Apps Script থেকে hashAllPasswords() একবার রান করুন।
+ */
+const PASSWORD_HASH_ROUNDS = 200;
+
+function pepper_() {
+  const props = PropertiesService.getScriptProperties();
+  let p = props.getProperty('PASSWORD_PEPPER');
+  if (!p) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      p = props.getProperty('PASSWORD_PEPPER');
+      if (!p) { p = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('PASSWORD_PEPPER', p); }
+    } finally { lock.releaseLock(); }
+  }
+  return p;
+}
+
+function sha256Hex_(s) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+function isHashedPassword_(v) {
+  return /^h\$[0-9a-f]{16}\$[0-9a-f]{64}$/.test(String(v || ''));
+}
+
+function hashPassword_(plain, salt) {
+  salt = salt || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  const pep = pepper_();
+  let h = salt + '|' + String(plain) + '|' + pep;
+  for (let i = 0; i < PASSWORD_HASH_ROUNDS; i++) h = sha256Hex_(h + salt);
+  return 'h$' + salt + '$' + h;
+}
+
+/** শিটে থাকা মান (হ্যাশ বা পুরোনো সাধারণ লেখা) আর দেওয়া পাসওয়ার্ড মেলে কিনা দেখে। */
+function checkPassword_(stored, plain, sheet, rowNumber) {
+  stored = String(stored || '').trim();
+  plain = String(plain || '').trim();
+  if (!stored || !plain) return false;
+
+  if (!isHashedPassword_(stored)) {
+    // পুরোনো সাধারণ লেখা: মিললে সাথে সাথে হ্যাশ করে রেখে দিই
+    if (stored !== plain) return false;
+    try {
+      if (sheet && rowNumber) {
+        const cell = sheet.getRange(rowNumber, 2);
+        if (String(cell.getValue()).trim() === stored) cell.setValue(hashPassword_(plain));
+      }
+    } catch (e) { /* হ্যাশ করে রাখা না গেলেও লগইন আটকাবে না */ }
+    return true;
+  }
+
+  // একই অনুরোধ বারবার এলে (প্রতিটি API কলে) ২০০ বার হ্যাশ না করে ক্যাশ দেখি
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'pw_' + sha256Hex_(stored + '|' + plain + '|' + pepper_());
+  if (cache.get(cacheKey) === '1') return true;
+
+  const salt = stored.split('$')[1];
+  const ok = hashPassword_(plain, salt) === stored;
+  if (ok) cache.put(cacheKey, '1', 21600);
+  return ok;
+}
+
+/**
+ * Users ট্যাবের সব সাধারণ-লেখা পাসওয়ার্ড একবারে হ্যাশ করে।
+ * Apps Script এডিটর থেকে এই ফাংশন বেছে Run চাপুন। আগে শিটের একটা কপি রাখা ভালো।
+ * বারবার চালালেও সমস্যা নেই: যেগুলো আগেই হ্যাশ করা, সেগুলো বাদ যায়।
+ */
+function hashAllPasswords() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_USERS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const data = sheet.getDataRange().getValues();
+    const firstCell = String(data[0][0] || '').trim().toLowerCase();
+    const hasHeader = (firstCell === 'username' || firstCell === 'user' || firstCell === 'ইউজারনেইম');
+    const start = hasHeader ? 1 : 0;
+    let n = 0;
+    for (let i = start; i < data.length; i++) {
+      const user = String(data[i][0] || '').trim();
+      const pass = String(data[i][1] || '').trim();
+      if (!user || !pass || isHashedPassword_(pass)) continue;
+      sheet.getRange(i + 1, 2).setValue(hashPassword_(pass));
+      n++;
+    }
+    Logger.log(n + ' টি পাসওয়ার্ড হ্যাশ করা হয়েছে।');
+    return n;
+  } finally { lock.releaseLock(); }
 }
 
 function handleLogin_(username, password) {
@@ -796,7 +893,9 @@ function readUsers_() {
     const isAdmin = (i === startRowIndex);
     users.push({
       username: String(r[0] || '').trim(),
-      password: String(r[1] || '').trim(),
+      // হ্যাশ করা পাসওয়ার্ড কাউকে পাঠানো হয় না; পুরোনো সাধারণ লেখা থাকলে এডমিন দেখতে পান
+      password: isHashedPassword_(r[1]) ? '' : String(r[1] || '').trim(),
+      passwordHashed: isHashedPassword_(r[1]),
       name: String(r[2] || '').trim(),
       roll: String(r[3] || '').trim(),
       serial: String(r[4] || '').trim(),
@@ -808,7 +907,7 @@ function readUsers_() {
 }
 
 function saveUser_(userData, originalUsername) {
-  if (!userData || !userData.username || !userData.password) {
+  if (!userData || !userData.username) {
     return { ok: false, error: 'ইউজারনেইম এবং পাসওয়ার্ড আবশ্যক।' };
   }
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_USERS);
@@ -828,9 +927,16 @@ function saveUser_(userData, originalUsername) {
     else if (existing === newUserLower) return { ok: false, error: 'এই ইউজারনেইমটি ইতিমধ্যেই ব্যবহৃত হচ্ছে।' };
   }
 
+  // পাসওয়ার্ড খালি রেখে এডিট করলে আগেরটাই থাকে; নতুন দিলে হ্যাশ করে রাখা হয়
+  const newPass = String(userData.password || '').trim();
+  let storedPass;
+  if (newPass) storedPass = isHashedPassword_(newPass) ? newPass : hashPassword_(newPass);
+  else if (foundRow > 0) storedPass = String(data[foundRow - 1][1] || '').trim();
+  if (!storedPass) return { ok: false, error: 'নতুন শিক্ষার্থীর জন্য পাসওয়ার্ড আবশ্যক।' };
+
   const rowValues = [
     String(userData.username).trim(),
-    "'" + String(userData.password).trim(),
+    isHashedPassword_(storedPass) ? storedPass : "'" + storedPass,
     String(userData.name || '').trim(),
     "'" + String(userData.roll || '').trim(),
     "'" + String(userData.serial || '').trim(),
@@ -860,7 +966,7 @@ function bulkAddUsers_(usersList) {
     const pass = String(u.password || '').trim();
     if (!uname || !pass || existingSet[uname.toLowerCase()]) { skipped++; continue; }
     existingSet[uname.toLowerCase()] = true;
-    rowsToAdd.push([uname, "'" + pass, String(u.name || '').trim(), "'" + String(u.roll || '').trim(), "'" + String(u.serial || '').trim(), 'active']);
+    rowsToAdd.push([uname, hashPassword_(pass), String(u.name || '').trim(), "'" + String(u.roll || '').trim(), "'" + String(u.serial || '').trim(), 'active']);
     added++;
   }
 
