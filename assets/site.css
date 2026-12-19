@@ -870,3 +870,6 @@ html[lang="bn"] .follow h2 { font-weight: 700; letter-spacing: 0; }
 .item__blurb { font-size: 15px; margin: -8px 0 16px; }
 .item h3 + .item__blurb { flex: 1; }
 .store--wide .item h3 { flex: none; margin-bottom: 14px; }
+/* Sub-page headers line up with the sections below */
+.page-hero { max-width: var(--wrap); }
+.page-hero > * { max-width: 820px; }
