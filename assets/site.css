@@ -865,3 +865,8 @@ html[lang="bn"] .follow h2 { font-weight: 700; letter-spacing: 0; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .hero__cta--sale { margin: 30px 0 0; }
 .step { list-style: none; }
+.crumbs--sale { margin-bottom: 14px; }
+.store--wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.item__blurb { font-size: 15px; margin: -8px 0 16px; }
+.item h3 + .item__blurb { flex: 1; }
+.store--wide .item h3 { flex: none; margin-bottom: 14px; }
