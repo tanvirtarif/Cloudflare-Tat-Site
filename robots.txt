@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# App and duplicate folders (they have their own sub-domains)
+Disallow: /tatft/
+Disallow: /dailyhisab/
+Disallow: /testmission/
+Disallow: /testmission_fmt/
+Disallow: /proc/
+
+Sitemap: https://tanvirtarif.com/sitemap.xml

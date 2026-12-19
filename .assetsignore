@@ -1,0 +1,11 @@
+# Files that stay in the repo but are not served on the website
+wrangler.jsonc
+wrangler.json
+wrangler.toml
+.wrangler
+.gitignore
+.dev.vars*
+node_modules
+*.gs
+*.md
+dailyhisab/android/

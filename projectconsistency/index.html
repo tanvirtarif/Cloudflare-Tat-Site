@@ -1,542 +1,433 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-bn-only>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Consistency | HSC/Alim'26 Batch</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Noto Serif Bengali -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            font-family: 'Noto Serif Bengali', serif;
-            background-color: #f8fafc;
-        }
-        .hero-bg {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-        }
-        .pulse-soft {
-            animation: pulse-soft 2s infinite;
-        }
-        @keyframes pulse-soft {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-        /* Linktree style button hover */
-        .link-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-        /* Modal Scrollbar Styling */
-        .modal-scrollbar::-webkit-scrollbar {
-            width: 8px;
-        }
-        .modal-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9; 
-            border-radius: 8px;
-        }
-        .modal-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 8px;
-        }
-        .modal-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Consistency | ঢাবি খ ইউনিট লিখিত প্রস্তুতি</title>
+<meta name="description" content="প্রতিদিনের লিখিত হোমওয়ার্ক, লাইন-বাই-লাইন খাতা মূল্যায়ন, সাপ্তাহিক মডেল টেস্ট আর ব্যক্তিগত মেন্টরিং। ঢাবি খ ইউনিটের বাংলা ও ইংরেজি লিখিত অংশের ধারাবাহিক প্রস্তুতি।">
+<meta name="author" content="Tanvir Ahmad Tarif">
+<meta name="theme-color" content="#2d4bd8">
+<link rel="canonical" href="https://tanvirtarif.com/projectconsistency/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tanvir Tarif">
+<meta property="og:locale" content="bn_BD">
+<meta property="og:title" content="Project Consistency | ঢাবি খ ইউনিট লিখিত প্রস্তুতি">
+<meta property="og:description" content="প্রতিদিনের লিখিত হোমওয়ার্ক, লাইন-বাই-লাইন খাতা মূল্যায়ন, সাপ্তাহিক মডেল টেস্ট আর ব্যক্তিগত মেন্টরিং। ঢাবি খ ইউনিটের বাংলা ও ইংরেজি লিখিত অংশের ধারাবাহিক প্রস্তুতি।">
+<meta property="og:url" content="https://tanvirtarif.com/projectconsistency/">
+<meta property="og:image" content="https://tanvirtarif.com/assets/og-projectconsistency.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d4bd8'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3ETT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme-init.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Course",
+   "name": "Project Consistency: ঢাবি খ ইউনিট লিখিত প্রস্তুতি",
+   "description": "প্রতিদিনের লিখিত হোমওয়ার্ক, লাইন-বাই-লাইন খাতা মূল্যায়ন, সাপ্তাহিক মডেল টেস্ট আর ব্যক্তিগত মেন্টরিং। ঢাবি খ ইউনিটের বাংলা ও ইংরেজি লিখিত অংশের ধারাবাহিক প্রস্তুতি।",
+   "inLanguage": "bn",
+   "url": "https://tanvirtarif.com/projectconsistency/",
+   "provider": {
+    "@type": "Person",
+    "name": "Tanvir Ahmad Tarif",
+    "url": "https://tanvirtarif.com/"
+   },
+   "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": "online"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Special One to One",
+     "price": "4400",
+     "priceCurrency": "BDT",
+     "category": "Paid"
+    },
+    {
+     "@type": "Offer",
+     "name": "Written Self Practice",
+     "price": "2400",
+     "priceCurrency": "BDT",
+     "category": "Paid"
+    },
+    {
+     "@type": "Offer",
+     "name": "Finishers",
+     "price": "1400",
+     "priceCurrency": "BDT",
+     "category": "Paid"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Project Consistency কাদের জন্য?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "যারা ঢাকা বিশ্ববিদ্যালয়ের খ ইউনিটে (কলা, আইন ও সামাজিক বিজ্ঞান) পরীক্ষা দেবে, বিশেষ করে যারা বাংলা ও ইংরেজির লিখিত অংশে দুর্বল বা আত্মবিশ্বাস কম।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ক্লাস কোথায় হয়? অনলাইনে নাকি সরাসরি?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "পুরো প্রোগ্রাম অনলাইনে। লাইভ ক্লাস Google Meet-এ, হোমওয়ার্ক ও টেস্ট Google Classroom-এ, কমিউনিটি Telegram-এ। রেকর্ডেড ক্লাস ও ফিডব্যাক পরে দেখা যায়।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "লাইভ ক্লাস মিস করলে কী হবে?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "লাইভ ক্লাসের রেকর্ডিং ব্যাচের Classroom-এ রাখা হয়, তাই পরে দেখে নিতে পারবে। তবে প্রশ্ন করার সুযোগ পেতে লাইভে থাকাই ভালো।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "খাতা কীভাবে জমা দেব?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "সাদা কাগজে মার্জিন রেখে স্পষ্ট করে লিখে যে কোনো স্ক্যানার অ্যাপ (CamScanner, Adobe Scan, Microsoft Lens ইত্যাদি) দিয়ে পিডিএফ করে নির্ধারিত জায়গায় জমা দেবে।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "খাতা কত দিনের মধ্যে মূল্যায়ন হয়?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "সাধারণত জমা দেওয়ার ৪৮ ঘণ্টার মধ্যে মূল্যায়িত খাতা ফেরত পাবে।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "এইচএসসির পড়ার পাশাপাশি কি চালানো সম্ভব?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "হ্যাঁ। প্রতিদিনের টাস্ক এমনভাবে দেওয়া হয় যেন পাঠ্যবই পড়ার সাথে মিলে যায়; বাংলা ও ইংরেজি পাঠ্যবইয়ের অংশ দুই পরীক্ষাতেই কাজে লাগে।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "কোন কোন বই আর খাতা লাগবে?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "বাংলা সাহিত্যপাঠ ও সহপাঠ, ৯-১০ শ্রেণির বাংলা ব্যাকরণ, English for Today, একটি ভালো English Grammar বই ও একটি সাধারণ জ্ঞানের বই। খাতা: মডেল টেস্টের উত্তরের জন্য একটি, প্রতিদিনের হোমওয়ার্কের জন্য একটি, আর ভোকাবুলারি, বাংলা মুখস্থ ও English মুখস্থ অংশের জন্য আলাদা খাতা।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "শুধু মডেল টেস্ট দিতে চাইলে?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "TestMission-এ আলাদাভাবে টপিকভিত্তিক মডেল টেস্ট দেওয়া যায়, ফি ৳২৫০।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "চান্স পাওয়ার নিশ্চয়তা আছে?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "কোনো সৎ কোর্সই চান্সের নিশ্চয়তা দিতে পারে না। আমরা নিশ্চিত করি নিয়মিত অনুশীলন, প্রতিটি খাতার মূল্যায়ন আর পরীক্ষার পরিবেশে বারবার নিজেকে যাচাইয়ের সুযোগ। বাকিটা তোমার ধারাবাহিক পরিশ্রম।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ফি কিস্তিতে দেওয়া যায়?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "কিস্তির সুযোগ ব্যাচভেদে আলাদা হতে পারে। ভর্তির আগে ইনবক্সে জানতে চাইলে তোমার জন্য কোনটা সম্ভব জানিয়ে দেওয়া হবে।"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ভর্তির পর টাকা ফেরত পাওয়া যায়?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ক্লাস শুরুর আগে ভর্তি বাতিল করতে চাইলে ইনবক্সে জানাও। ক্লাস ও ম্যাটেরিয়াল দেওয়া শুরু হলে ফি সাধারণত ফেরতযোগ্য নয়।"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
-<body class="text-slate-800">
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-5 right-5 z-50 hidden bg-green-500 text-white px-6 py-4 rounded-lg shadow-2xl transition-all duration-500 transform translate-y-0 border-l-4 border-green-700">
-        <div class="flex items-center">
-            <i class="fa-solid fa-bell text-2xl mr-3 animate-bounce"></i>
-            <div>
-                <h4 class="font-bold text-lg" id="toast-title">নতুন ভর্তি সম্পন্ন!</h4>
-                <p class="text-sm" id="toast-msg">এইমাত্র একজন শিক্ষার্থী যুক্ত হয়েছে。</p>
-            </div>
-        </div>
+<body>
+<a class="skip" href="#main">মূল লেখায় যান</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-yt" viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z"/></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M21 4 3 11l5.5 2 2 6 3-4 4.5 3.5zM8.5 13l9-6.5-7 8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+<header class="bar" id="bar">
+  <div class="wrap bar__in">
+    <a class="brand" href="/">
+      <span class="brand__mark" aria-hidden="true">TT</span>
+      <span class="brand__name">তানভীর তারীফ</span>
+    </a>
+    <nav class="menu" id="menu" aria-label="প্রধান মেনু">
+      <a href="/">হোম</a>
+      <a href="/projectconsistency/" class="is-active" aria-current="page">Project Consistency</a>
+      <a href="/shop/">শপ</a>
+      <a href="/blog/">লেখা</a>
+      <a href="/projectconsistency/#enroll" class="menu__cta">ভর্তি</a>
+    </nav>
+    <div class="tools">
+      <button class="tool tool--icon" id="themeBtn" type="button" aria-pressed="false">
+        <svg class="ico ico--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ico ico--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <span class="sr">ডার্ক মোড</span>
+      </button>
+      <button class="tool tool--icon burger" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="burger__lines" aria-hidden="true"></span>
+        <span class="sr">মেনু</span>
+      </button>
     </div>
+  </div>
+</header>
+<main id="main">
 
-    <!-- Course Details Modal -->
-    <div id="detailsModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col relative transform transition-transform scale-100">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl">
-                <h3 class="text-xl font-bold text-blue-900"><i class="fa-solid fa-circle-info mr-2"></i> কোর্সের বিস্তারিত তথ্য</h3>
-                <button onclick="toggleModal()" class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none">
-                    <i class="fa-solid fa-xmark text-2xl"></i>
-                </button>
-            </div>
-            
-            <!-- Modal Body (Scrollable) -->
-            <div class="px-6 py-5 overflow-y-auto modal-scrollbar text-slate-700 text-[15px] md:text-base leading-relaxed space-y-5">
-                
-                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-slate-800">
-                    <p class="mb-2">বিশ্ববিদ্যালয় ভর্তি পরীক্ষায় অধিকাংশ শিক্ষার্থী পিছিয়ে পড়ে রিটেন অংশে। কারণ, তারা রিটেনকে অন্যান্য বিষয়ের মতো জাস্ট ক্লাস করা আর পড়ার বিষয় মনে করে। সত্যি বলতে— শুধু ক্লাস করে হুট করে রিটেনে ওস্তাদ হয়ে যাওয়া সম্ভব নয়। রিটেনে শুধু পড়ে ভালো করা সম্ভব নয়, এটা লিখে লিখে শেখার বিষয়।</p>
-                    <p>রিটেনের ক্ষেত্রে সাধারণ ভর্তি কোচিংগুলোতে জাস্ট মার্কস দিয়ে দেওয়া হয়; যেহেতু অনেক বেশি স্টুডেন্ট থাকে, তাই আলাদাভাবে তেমন বিস্তারিত গাইডলাইনের সুযোগ থাকে না। এই সমস্যা সমাধানের জন্যই রিটেন নিয়ে পার্সোনালাইজড মেন্টরশিপের এই উদ্যোগ।</p>
-                </div>
-
-                <div>
-                    <h4 class="text-lg font-bold text-blue-800 border-b-2 border-blue-200 inline-block mb-3">Project Consistency রিটেন প্রোগামের ফিচারস:</h4>
-                    <ul class="space-y-3">
-                        <li><i class="fa-regular fa-clock text-blue-500 mr-2 w-5"></i> <strong>সময়সীমা:</strong> ঢাকা বিশ্ববিদ্যালয়ের 'বি' ইউনিট ভর্তি পরীক্ষা পর্যন্ত।</li>
-                        <li><i class="fa-brands fa-telegram text-blue-500 mr-2 w-5"></i> <strong>প্ল্যাটফর্ম:</strong> Telegram সিক্রেট গ্রুপ এবং Google Meet/Classroom।</li>
-                        <li><i class="fa-solid fa-video text-blue-500 mr-2 w-5"></i> <strong>মোট ক্লাস (৩০+টি):</strong> বাংলা ক্লাস ১০টি, ইংরেজি ক্লাস ১০টি, স্পেশাল গাইডলাইন ক্লাস ১০টি।</li>
-                        <li><i class="fa-solid fa-pen-nib text-blue-500 mr-2 w-5"></i> <strong>ডেইলি প্র্যাকটিস হোমওয়ার্ক:</strong> ৯০+</li>
-                        <li><i class="fa-solid fa-file-lines text-blue-500 mr-2 w-5"></i> <strong>মডেল টেস্ট:</strong> উইকলি টপিকওয়াইজ মডেল টেস্ট (MCQ + Written) ১৫+ এবং ফাইনাল মডেল টেস্ট ১০+।</li>
-                        <li><i class="fa-solid fa-chalkboard-user text-blue-500 mr-2 w-5"></i> <strong>বেসিক টু এডভান্স:</strong> বাংলা ও ইংরেজি রিটেন অংশের একদম বেসিক থেকে শুরু করে এ-টু-জেড পূর্ণাঙ্গ গাইডলাইন ও হ্যাকস নিয়ে বিশেষ ক্লাস।</li>
-                        <li><i class="fa-solid fa-building-columns text-blue-500 mr-2 w-5"></i> <strong>বিশ্ববিদ্যালয়ের আদলে এক্সাম:</strong> ঢাকা বিশ্ববিদ্যালয়সহ অন্যান্য শীর্ষ বিশ্ববিদ্যালয়ের ভর্তি পরীক্ষার হুবহু আদলে নিয়মিত এক্সাম।</li>
-                        <li><i class="fa-solid fa-comments text-blue-500 mr-2 w-5"></i> <strong>সরাসরি গাইডলাইন:</strong> পড়াশোনা বা প্রস্তুতি নিয়ে যেকোনো ধরনের কনফিউশনে সরাসরি কথা বলে গাইডলাইন নেওয়ার সুযোগ।</li>
-                    </ul>
-                </div>
-
-                <div class="bg-red-50 p-4 rounded-xl border border-red-200">
-                    <h4 class="font-bold text-red-800 mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> বি.দ্র. অনুগ্রহপূর্বক যারা এই কোর্সে এনরোল করবেন না:</h4>
-                    <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
-                        <li><strong>রেডিমেইড মানসিকতা থাকলে:</strong> অর্থাৎ যদি ভাবেন শুধু ক্লাস দেখে যাবেন, নিজে কোনো প্র্যাকটিস করবেন না—তবে এই কোর্স আপনার জন্য নয়।</li>
-                        <li><strong>কমনের পেছনে ছুটলে:</strong> আমি কোনো 'কমন পড়া' বা 'চান্স পাওয়া'-র ভুয়া গ্যারান্টি দেই না।</li>
-                    </ul>
-                    <p class="mt-3 text-sm font-semibold text-slate-800">তবে এইটুকু গ্যারান্টি দিতে পারি—সব দিকনির্দেশনা মেনে নিয়মিত প্র্যাকটিস করলে, ইনশাআল্লাহ ভর্তি পরীক্ষায় যেকোনো প্রশ্নের উত্তর কনফিডেন্টলি লিখে আসতে পারবেন।</p>
-                </div>
-
-            </div>
-            
-            <!-- Modal Footer -->
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex justify-end">
-                <button onclick="toggleModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-6 rounded-lg transition-colors">
-                    বন্ধ করুন
-                </button>
-            </div>
-        </div>
+  <section class="sale-hero wrap" id="top">
+    <div>
+      <span class="pill"><span class="pill__dot" aria-hidden="true"></span>এইচএসসি ও আলিম ২০২৭ ব্যাচ</span>
+      <h1>ঢাবি খ ইউনিটের লিখিত অংশ, প্রতিদিনের অনুশীলনে আয়ত্তে</h1>
+      <p class="lead">প্রতিদিন লেখো, প্রতিটি খাতার মূল্যায়ন পাও, প্রতি সপ্তাহে নিজেকে যাচাই করো। গৎবাঁধা মুখস্থ নয়, বুঝে লেখার ধারাবাহিক প্রস্তুতি।</p>
+      <div class="hero__cta hero__cta--sale">
+        <a class="btn btn--primary" href="#enroll">ভর্তি হতে চাই</a>
+        <a class="btn btn--ghost" href="#inside">কোর্সের বিস্তারিত দেখো</a>
+      </div>
+      <ul class="trust" aria-label="এক নজরে">
+        <li>দুটি ব্যাচে ২৫০+ শিক্ষার্থী</li>
+        <li>৯০+ দিনের লিখিত হোমওয়ার্ক</li>
+        <li>মেন্টর ঢাবি খ ইউনিটে ৫১তম</li>
+      </ul>
     </div>
+    <aside class="sale-card" aria-label="কোর্স এক নজরে">
+      <img src="/assets/og-projectconsistency.jpg" alt="Project Consistency" width="1200" height="675">
+      <div class="sale-card__row"><span>ক্লাস</span><b>অনলাইন, লাইভ ও রেকর্ডেড</b></div>
+      <div class="sale-card__row"><span>মডেল টেস্ট</span><b>প্রতি সপ্তাহে</b></div>
+      <div class="sale-card__row"><span>খাতা মূল্যায়ন</span><b>প্রতিটি, লাইন ধরে</b></div>
+      <div class="sale-card__row"><span>ফি</span><b>৳১,৪০০ থেকে</b></div>
+    </aside>
+  </section>
 
-    <!-- Hero Section -->
-    <section class="hero-bg text-white py-16 px-4 rounded-b-[3rem] shadow-xl text-center relative overflow-hidden">
-        <div class="max-w-4xl mx-auto relative z-10">
-            <span class="bg-yellow-400 text-slate-900 text-sm font-bold px-4 py-1 rounded-full uppercase tracking-wide">
-                <i class="fa-solid fa-graduation-cap"></i> Project Consistency
-            </span>
-            <h1 class="text-3xl md:text-5xl font-bold mt-6 leading-tight">
-                ঢাবি বি ইউনিট পূর্ণাঙ্গ লিখিত প্রস্তুতি <br>
-                <span class="text-yellow-300 text-2xl md:text-4xl">HSC/Alim 2026 Batch</span>
-            </h1>
-            <p class="mt-4 mb-8 text-lg md:text-xl text-blue-100 font-light">
-                বাংলা লিখিত ও English Written এক্সামে মুখস্থ বা কমন নয়, ফ্রিহ্যান্ড রাইটিংয়ে দক্ষ হয়ে ওঠার পূর্ণাঙ্গ গাইডলাইন
-            </p>
-            
-            <!-- Course Details Button -->
-            <div class="mt-6">
-                <button onclick="toggleModal()" class="bg-white/20 hover:bg-white/30 border border-white/50 text-white font-bold py-3 px-8 rounded-full shadow-lg backdrop-blur-sm transition-all transform hover:-translate-y-1">
-                    <i class="fa-solid fa-file-alt mr-2"></i> বিস্তারিত জানতে এখানে ক্লিক করুন
-                </button>
-            </div>
-        </div>
-    </section>
+  <section class="wrap" aria-labelledby="problem-h">
+    <div class="problem">
+      <h2 id="problem-h">MCQ পড়া যায়, লিখিত অংশ শিখতে হয়</h2>
+      <div>
+        <p>খ ইউনিটের প্রস্তুতিতে বেশিরভাগ শিক্ষার্থী MCQ নিয়ে ব্যস্ত থাকে, আর লিখিত অংশ রেখে দেয় শেষের জন্য। কিন্তু অনুচ্ছেদ, অনুবাদ, ভাব-সম্প্রসারণ, সারাংশ, Explanation বা Paragraph একদিনে লেখা শেখা যায় না। কেউ খাতা দেখে ভুল ধরিয়ে না দিলে একই ভুল পরীক্ষার হল পর্যন্ত থেকে যায়।</p>
+        <p><strong>Project Consistency এই সমস্যার জন্যই তৈরি।</strong> এখানে প্রতিদিন লেখা হয়, প্রতিটি লেখা দেখা হয়, আর প্রতি সপ্তাহে পরীক্ষার পরিবেশে নিজেকে যাচাই করা হয়।</p>
+      </div>
+    </div>
+  </section>
 
-    <!-- Self-Study Package -->
-    <section class="pb-16 pt-4 px-4 bg-gradient-to-b from-red-50 to-white">
-        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl border border-blue-200 overflow-hidden relative transform transition-all hover:scale-[1.01]">
-            <div class="absolute top-0 right-0 bg-blue-600 text-white px-6 py-2 rounded-bl-2xl font-bold text-sm shadow">
-                ভর্তি চলছে
-            </div>
-            <div class="p-8 text-center border-b border-slate-100">
-                <h2 class="text-3xl font-bold text-blue-900 mb-3"><i class="fa-solid fa-book-open-reader text-blue-600 mr-2"></i>DU B Written Batch</h2>
-                <p class="text-slate-600 text-sm md:text-base px-4 mb-6">
-                    ৩০+ Written গাইডলাইন ক্লাস, ৯০+ হোমওয়ার্ক, ২৫+ পূর্ণাঙ্গ মডেল টেস্ট, ম্যাটেরিয়ালস সহ সকল সার্ভিসের এক্সেস পেতে যুক্ত হতে পারো।
-                </p>
-                
-                <ul class="text-left text-sm text-slate-700 bg-slate-50 p-6 rounded-xl inline-block mb-6 shadow-sm border border-slate-200">
-                     <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> বেসিক থেকে এডভান্স ফ্রিহ্যান্ড রাইটিং গাইডলাইন।</li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> সর্বমোট ৩৫+ টি লাইভ/রেকর্ডেড ক্লাসের এক্সেস</li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> ১০+ বাংলা লিখিত ক্লাস</li>
-                     <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> ১৫+ ইংরেজি ফ্রিহ্যান্ড রাইটিং ক্লাস</li>
-                     <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> ১০+ অ্যাডমিশন গাইডলাইন ক্লাস</li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> ৯০+ রিটেন প্র্যাক্টিস হোমওয়ার্ক </li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> ২৫+ মডেল টেস্ট</li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> এক্সক্লুসিভ ম্যাটেরিয়ালস</li>
-                    <li class="mb-3 font-semibold"><i class="fa-solid fa-check-circle text-green-500 mr-2"></i> স্পেশাল Google Classroom ও Telegram গ্রুপ সাপোর্ট</li>
-                </ul>
+  <section class="section wrap" id="inside" aria-labelledby="inside-h">
+    <div class="section__head">
+      <h2 id="inside-h">কোর্সে যা থাকছে</h2>
+      <p>তিনটি জিনিস ঘুরেফিরে আসে: প্রতিদিনের লেখা, নিয়মিত মূল্যায়ন আর মেন্টরের সাথে সরাসরি যোগাযোগ।</p>
+    </div>
+    <div class="features">
+      <article class="feat"><span class="feat__ico" aria-hidden="true">✎</span><h3>ফ্রি-হ্যান্ড রাইটিং গাইডলাইন ক্লাস</h3><p>বাংলা ও ইংরেজি লিখিত অংশের একদম বেসিক থেকে পরীক্ষার কৌশল পর্যন্ত, ধাপে ধাপে।</p></article>
+      <article class="feat"><span class="feat__ico" aria-hidden="true">✓</span><h3>প্রতিদিনের লিখিত হোমওয়ার্ক</h3><p>বাংলা ও English-এ আলাদা টাস্ক; নির্দিষ্ট সময়ের মধ্যে জমা দেওয়ার অভ্যাস।</p></article>
+      <article class="feat"><span class="feat__ico" aria-hidden="true">¶</span><h3>লাইন-বাই-লাইন খাতা মূল্যায়ন</h3><p>প্রতিটি খাতায় ভুল চিহ্নিত করে ব্যাখ্যা আর লেখা উন্নত করার ব্যক্তিগত নির্দেশনা।</p></article>
+      <article class="feat"><span class="feat__ico" aria-hidden="true">↻</span><h3>মুখস্থ অংশের শিট ও রিভিশন পদ্ধতি</h3><p>Vocabulary, Preposition, Proverb, Idioms, বাগধারা, সমার্থক শব্দসহ সব মুখস্থ অংশ পরিকল্পিত রিভিশনে।</p></article>
+      <article class="feat"><span class="feat__ico" aria-hidden="true">◎</span><h3>সাপ্তাহিক, মাসিক ও ফাইনাল মডেল টেস্ট</h3><p>ঢাবির প্রশ্নের আদলে MCQ ও লিখিত; সাথে TestMission-এ টপিকভিত্তিক MCQ।</p></article>
+      <article class="feat"><span class="feat__ico" aria-hidden="true">☺</span><h3>ব্যক্তিগত মেন্টরিং</h3><p>ঢাবি ভর্তি পরীক্ষা পর্যন্ত মেন্টরের সাথে সরাসরি যোগাযোগ, পড়ার পরিকল্পনা থেকে মানসিক চাপ সামলানো পর্যন্ত।</p></article>
+    </div>
+  </section>
 
-                <!-- 50% Discount Badge -->
-                <div class="mb-4">
-                    <span class="bg-red-500 text-white px-5 py-2 rounded-full text-sm font-bold shadow-md animate-pulse">
-                        <i class="fa-solid fa-tags mr-1"></i> ৫০% বিশাল ছাড়!
-                    </span>
-                </div>
+  <section class="section wrap" aria-labelledby="week-h">
+    <div class="section__head">
+      <h2 id="week-h">এক সপ্তাহ কেমন কাটে</h2>
+      <p>নিয়মিত ছন্দই এই প্রোগ্রামের মূল কথা।</p>
+    </div>
+    <dl class="week">
+      <div><dt>প্রতিদিন</dt><dd>বাংলা ও English লিখিত হোমওয়ার্ক, মুখস্থ অংশের শিট; রাত ১১টার মধ্যে জমা</dd></div>
+      <div><dt>শনি ও মঙ্গলবার</dt><dd>লিখিত ও প্রস্তুতি গাইডলাইন ক্লাস, রাত ৯:৩০–১০:৩০</dd></div>
+      <div><dt>বুধবার</dt><dd>নতুন শিট নয়; সপ্তাহের পুরো রিভিশন</dd></div>
+      <div><dt>বৃহস্পতিবার</dt><dd>সাপ্তাহিক MCQ ও লিখিত মডেল টেস্ট, রাত ৯:৩০–১১:০০</dd></div>
+      <div><dt>প্রতি মাসে</dt><dd>মাসিক মডেল টেস্ট</dd></div>
+    </dl>
+    <p class="note">সময়সূচি আগের ব্যাচের রুটিন অনুযায়ী; নতুন ব্যাচে বদলালে এখানে জানানো হবে।</p>
+  </section>
 
-                <!-- Pricing -->
-                <div class="flex flex-col md:flex-row justify-center items-center gap-4 mb-6 mt-4">
-                    <div class="text-slate-400 text-2xl line-through decoration-red-500 decoration-2 font-bold">
-                        ২০৪০ টাকা
-                    </div>
-                    <i class="fa-solid fa-arrow-right text-blue-300 hidden md:block text-2xl"></i>
-                    <div class="bg-green-100 text-green-800 px-8 py-4 rounded-2xl text-4xl font-extrabold border-2 border-green-500 shadow-lg">
-                        ১০২০ <span class="text-2xl font-bold">টাকা</span>
-                    </div>
-                </div>
+  <section class="section wrap" id="syllabus" aria-labelledby="syl-h">
+    <div class="section__head">
+      <h2 id="syl-h">কী কী পড়ানো হবে</h2>
+      <p>২৫টি বাংলা ও ২৫টি English গাইডলাইন ক্লাসে লিখিত অংশের প্রতিটি ধরন, সাথে MCQ-এর প্রস্তুতি।</p>
+    </div>
+    <div class="syllabus">
+      <article class="syl"><h3>বাংলা লিখিত</h3><ul><li>পাঠের মূলভাব</li><li>কবিতার উদ্ধৃতি ব্যাখ্যা</li><li>উদ্ধৃত সংলাপ ব্যাখ্যা</li><li>লেখক ও কবি পরিচিতি</li><li>মিলকরণ</li><li>সারাংশ ও সারমর্ম</li><li>বানান শুদ্ধি ও প্রমিতকরণ</li><li>সংক্ষিপ্ত অনুচ্ছেদ</li><li>ব্যাকরণ (সংজ্ঞার্থ ও দৃষ্টান্ত)</li><li>অনুবাদ</li><li>ভাব-সম্প্রসারণ</li></ul></article>
+      <article class="syl"><h3>English Written</h3><ul lang="en"><li>Comprehension</li><li>Short Paragraph</li><li>Explanation</li><li>Rearranging</li><li>Translation</li><li>Punctuation</li><li>Gap filling (with and without clues)</li><li>Sentence Making</li><li>Changing and Transformation of Sentences</li></ul></article>
+      <article class="syl"><h3>MCQ প্রস্তুতি</h3><ul><li>বাংলা সাহিত্য ও ব্যাকরণ</li><li>English Text ও Grammar</li><li>সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি</li><li>সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি</li><li>বিষয়ভিত্তিক বেসিক ও সাম্প্রতিক বিষয়</li></ul></article>
+    </div>
+  </section>
 
-                <!-- Countdown Timer -->
-                <div class="bg-slate-900 text-white rounded-xl p-5 shadow-inner max-w-xl mx-auto border-2 border-slate-800">
-                    <p class="text-yellow-400 font-bold mb-3 text-lg"><i class="fa-solid fa-stopwatch animate-pulse mr-1"></i> ৫০% ডিসকাউন্ট অফারটি শেষ হবে:</p>
-                    <div class="flex justify-center gap-3 md:gap-6">
-                        <div class="bg-white/10 px-3 py-2 rounded-lg min-w-[70px]">
-                            <div id="cd-days" class="text-2xl md:text-3xl font-bold">০৪</div>
-                            <div class="text-xs text-slate-300">দিন</div>
-                        </div>
-                        <div class="text-2xl font-bold py-2">:</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg min-w-[70px]">
-                            <div id="cd-hours" class="text-2xl md:text-3xl font-bold">১২</div>
-                            <div class="text-xs text-slate-300">ঘণ্টা</div>
-                        </div>
-                        <div class="text-2xl font-bold py-2">:</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg min-w-[70px]">
-                            <div id="cd-minutes" class="text-2xl md:text-3xl font-bold">২০</div>
-                            <div class="text-xs text-slate-300">মিনিট</div>
-                        </div>
-                        <div class="text-2xl font-bold py-2">:</div>
-                        <div class="bg-white/10 px-3 py-2 rounded-lg min-w-[70px] border border-red-500/30">
-                            <div id="cd-seconds" class="text-2xl md:text-3xl font-bold text-red-400">১৩</div>
-                            <div class="text-xs text-slate-300">সেকেন্ড</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-blue-50 p-8 text-center border-t border-blue-100">
-                <h4 class="font-bold text-lg text-slate-800 mb-2">🚀 যেভাবে ভর্তি হবে:</h4>
-                <p class="text-sm text-slate-600 mb-3">নিচের Personal নম্বরে যে কোনো মাধ্যম থেকে Send Money করো (bKash/Nagad/Rocket/uPay/mCash/Cellfin/PahaoPay)। নাম্বারটি কপি করতে ট্যাপ করো:</p>
-                <div class="bg-white py-3 px-6 rounded-lg text-2xl font-bold tracking-widest text-blue-700 mb-4 border-2 border-dashed border-blue-400 text-center select-all cursor-pointer inline-block shadow-sm">
-                    01319493553
-                </div>
-                <p class="text-xs text-slate-500 text-center mb-6"> <b>Send Money সম্পন্ন করার পর স্ক্রিনশট বা শেষ চার ডিজিট এবং তোমার নাম ও কলেজের নাম নিচের Telegram ইনবক্সে জানাও </b>।</p>
-                
-                <a href="https://t.me/tanvirtarif1" class="block w-full md:w-3/4 mx-auto text-center bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-transform transform hover:scale-105">
-                    <i class="fa-brands fa-telegram text-xl mr-2"></i> পেমেন্ট সম্পন্ন করে ইনবক্সে জানাও
-                </a>
-            </div>
-        </div>
-    </section>
+  <section class="section wrap" id="batches" aria-labelledby="batches-h">
+    <div class="section__head">
+      <h2 id="batches-h">ব্যাচ ও ফি</h2>
+      <p>সবার প্রয়োজন এক না। তাই Project Consistency-তে তিনভাবে যুক্ত হওয়া যায়।</p>
+    </div>
+    <div class="plans">
+      <article class="plan is-pick">
+        <span class="plan__tag">সবচেয়ে বেশি সহায়তা</span>
+        <h3 lang="en">Special One to One</h3>
+        <p class="plan__for">যারা প্রতিটি খাতার বিস্তারিত মূল্যায়ন আর ব্যক্তিগত মেন্টরিং চাও।</p>
+        <p class="plan__price">৳৪,৪০০ <small>পুরো ব্যাচ</small></p>
+        <ul class="plan__list"><li>সব গাইডলাইন ক্লাস (লাইভ ও রেকর্ডেড)</li><li>প্রতিদিনের লিখিত হোমওয়ার্ক</li><li>প্রতিটি খাতার লাইন-বাই-লাইন মূল্যায়ন</li><li>সাপ্তাহিক, মাসিক ও ফাইনাল মডেল টেস্ট</li><li>TestMission টপিকভিত্তিক মডেল টেস্ট</li><li>ভর্তি পরীক্ষা পর্যন্ত ব্যক্তিগত মেন্টরিং</li></ul>
+        <a class="btn btn--primary" href="#enroll">এই ব্যাচে ভর্তি</a>
+      </article>
+      <article class="plan">
+        
+        <h3 lang="en">Written Self Practice</h3>
+        <p class="plan__for">যারা প্রতিদিনের টাস্ক, নমুনা উত্তর ও উত্তরসংকেত দেখে নিজে অনুশীলন করতে চাও।</p>
+        <p class="plan__price">৳২,৪০০ <small>পুরো ব্যাচ</small></p>
+        <ul class="plan__list"><li>সব গাইডলাইন ক্লাস (লাইভ ও রেকর্ডেড)</li><li>প্রতিদিনের লিখিত টাস্ক</li><li>প্রতিটি টাস্কের নমুনা উত্তর ও উত্তরসংকেত</li><li>মুখস্থ অংশের শিট ও রিভিশন পরিকল্পনা</li><li>সাপ্তাহিক মডেল টেস্ট</li></ul>
+        <a class="btn btn--ghost" href="#enroll">এই ব্যাচে ভর্তি</a>
+      </article>
+      <article class="plan">
+        
+        <h3 lang="en">Finishers</h3>
+        <p class="plan__for">যারা পরীক্ষার আগের শেষ সময়ে ফাইনাল রিভিশন আর মডেল টেস্টে জোর দিতে চাও।</p>
+        <p class="plan__price">৳১,৪০০ <small>পুরো ব্যাচ</small></p>
+        <ul class="plan__list"><li>ফাইনাল রিভিশন ক্লাস</li><li>পূর্ণাঙ্গ ফাইনাল মডেল টেস্ট সিরিজ</li><li>প্রতিটি টেস্টের ব্যাখ্যাসহ সমাধান</li><li>লিখিত অংশের অনুশীলন</li></ul>
+        <a class="btn btn--ghost" href="#enroll">এই ব্যাচে ভর্তি</a>
+      </article>
+    </div>
+    <p class="plans-foot">কোনটা নেবে বুঝতে পারছ না? তোমার এইচএসসি বিভাগ আর লিখিত অংশে এখনকার অবস্থা লিখে <a class="link" href="https://t.me/tanvirtarif1" rel="noopener">মেসেজ করো</a>, আমরা পরামর্শ দেব।</p>
+  </section>
 
-    <!-- Reviews Section -->
-    <section class="bg-slate-50 py-16 px-4 border-t border-slate-200">
-        <div class="max-w-5xl mx-auto">
-            <h2 class="text-3xl font-bold text-center mb-12 text-slate-800">শিক্ষার্থীদের মতামত</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Review 1 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                         <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"ইংরেজি রিটেন নিয়ে অনেক ভয় ছিল। Project Consistency এর রেগুলার প্র্যাকটিস আর মডেল টেস্ট আমাকে অনেক কনফিডেন্ট করেছে।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center text-green-700 font-bold">S</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">মৌমিতা ইশরাক</h4>
-                            <p class="text-xs text-slate-500">ঢাকা বিশ্ববিদ্যালয় (২০২৫-২৬ সেশন)</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Review 2 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"আলহামদুলিল্লাহ, লিখিত নিয়ে অনেক চিন্তা ছিল, কিন্তু কয়েকটি ক্লাস করার পরে বুঝতে পারছি যে আসলে প্র্যাকটিস টা কিভাবে করতে হয় এবং বিশেষ করে আপনার এত সুন্দর প্রতিনিয়ত পড়া দেওয়া এবং নেওয়া।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold">A</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">আরাফাত হামিম</h4>
-                            <p class="text-xs text-slate-500">এইচএসসি ২০২৬, চলমান ব্যাচের শিক্ষার্থী</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Review 3 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"রিটেন ব্যাচটাতে ঢাবির জন্য ভর্তি হলেও এমসিকিউতে খারাপ করায় দুর্ভাগ্যবশত ঢাবিতে চান্স হয়নি। তবে এই প্রস্তুতি দিয়েই খুলনা বিশ্ববিদ্যালয়ের রিটেনে ভালো করতে পেরেছিলাম। ভাইয়ার গাইডলাইন অনুযায়ী ফ্রিহ্যান্ড রাইটিং এভাবে হাতে কলমে শেখার ফলে সবখানেই এটা কাজে দিচ্ছে।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold">A</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">নূরে জান্নাত</h4>
-                            <p class="text-xs text-slate-500">খুলনা বিশ্ববিদ্যালয় (২০২৫-২৬ সেশন)</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Review 4 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"আগে ৩-৪ দিন পড়ার পর আবার কয়েকদিন আলসেমি করে কোনো পড়াই হতো না। Project Consistency ব্যাচে যুক্ত হওয়ার পর প্রতিদিনের ট্র্যাকারের কারণে পড়ার ট্র্যাক মিস হওয়ার সুযোগ নেই। এই জার্নি আমার রুটিন পুরোপুরি বদলে দিয়েছে।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold">A</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">রাশেদুল ইসলাম</h4>
-                            <p class="text-xs text-slate-500">এইচএসসি ২০২৬, চলমান ব্যাচের শিক্ষার্থী</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Review 5 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"মডেল টেস্ট প্রশ্নগুলোর স্ট্যান্ডার্ড অসাধার। তানভীর ভাইয়ার চমৎকার গাইডলাইন আর প্রতিদিনের এই রিটেন প্র্যাকটিস হ্যাবিটের কারণে রিটেন পরীক্ষার ভয় একেবারেই কেটে গেছিল।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold">A</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">নুসরাত জাহান</h4>
-                            <p class="text-xs text-slate-500">ঢাকা বিশ্ববিদ্যালয় (২০২৫-২৬ সেশন)</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Review 6 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative">
-                    <i class="fa-solid fa-quote-left text-4xl text-blue-50 absolute top-4 right-4"></i>
-                    <div class="flex text-yellow-400 text-sm mb-3">
-                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
-                    </div>
-                    <p class="text-slate-600 text-sm mb-4 italic">"খাতা এতো ডিটেইলসে চেক করে দিবে আমি ভাবতেও পারিনি। প্রত্যেকটা ভুল পয়েন্ট আউট করে দিতো, যা অন্য কোথাও পাইনি।"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-700 font-bold">J</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">Jubair Ahmad</h4>
-                            <p class="text-xs text-slate-500">রাজশাহী বিশ্ববিদ্যালয় (২০২৫-২৬ সেশন)</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+  <section class="section wrap" aria-labelledby="tm-h">
+    <div class="band">
+      <div>
+        <h2 id="tm-h">টপিক ধরে নিজেকে যাচাই করো: TestMission</h2>
+        <p>ঢাবি খ ইউনিটের প্রতিটি টপিকের জন্য আলাদা MCQ মডেল টেস্ট, প্রায় ৪,০০০ প্রশ্নের ভান্ডার থেকে। পরীক্ষা শেষে সঠিক উত্তর আর ব্যাখ্যা, ফলাফল সংরক্ষিত থাকে। Project Consistency ও Finishers মিলে পরিচালিত। শুধু মডেল টেস্ট দিতে চাইলে ফি ৳২৫০।</p>
+      </div>
+      <div class="enroll-cta"><a class="btn btn--primary" href="https://testmission.tanvirtarif.com/">মডেল টেস্ট দাও</a></div>
+    </div>
+  </section>
 
-    <!-- Course Outline PDF Preview -->
-    <section class="max-w-4xl mx-auto py-16 px-4">
-        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 p-6 md:p-8">
-            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 text-slate-800">
-                <i class="fa-solid fa-file-pdf text-red-500 mr-2"></i> ভর্তি পরীক্ষা পর্যন্ত টানা চার মাসের বিস্তারিত আউটলাইন ও রুটিন
-            </h2>
-            <p class="text-center text-slate-600 mb-8 text-sm md:text-base">
-                নিচের পিডিএফ থেকে কোর্সের সম্পূর্ণ আউটলাইন এবং ক্লাস ও মডেল টেস্টের রুটিন বিস্তারিত দেখে নাও
-            </p>
-            
-            <!-- PDF Viewer Container -->
-            <div class="relative w-full rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-100 h-[400px] md:h-[600px] shadow-inner">
-                <iframe src="https://drive.google.com/file/d/1rFgWg-QE7aIGuG_hYVFrMeoYcf0JkI_p/preview" class="w-full h-full" frameborder="0" loading="lazy"></iframe>
-            </div>
+  <section class="section wrap" aria-labelledby="proof-h">
+    <div class="proof">
+      <div>
+        <h2 id="proof-h" class="sr">ফলাফলের প্রমাণ</h2>
+        <p class="proof__big">৩৪/৬৬</p>
+        <p><strong>কমন নয়, প্রস্তুতির ধরন মিলেছে।</strong> ১৯ ডিসেম্বর ২০২৬-এর ঢাবি খ ইউনিট পরীক্ষার ৬৬টি প্রশ্নের মধ্যে ৩৪টির বিষয় বা ধরন আমাদের ফাইনাল ও টপিকভিত্তিক মডেল টেস্টে এসেছিল।</p>
+        <p>আমরা কমন খুঁজে পড়াই না; প্রতিটি টপিকের বেসিক বুঝিয়ে পড়াই। তাই পরীক্ষার হলে প্রশ্ন অচেনা লাগে না।</p>
+      </div>
+      <div class="bars" role="list" aria-label="অংশভিত্তিক মিল">
+        <div class="bar-row" role="listitem"><span>বাংলা MCQ</span><progress value="5" max="15" aria-label="বাংলা MCQ: 15টির মধ্যে 5টি">5/15</progress><b>৫/১৫</b></div>
+        <div class="bar-row" role="listitem"><span>English MCQ</span><progress value="10" max="15" aria-label="English MCQ: 15টির মধ্যে 10টি">10/15</progress><b>১০/১৫</b></div>
+        <div class="bar-row" role="listitem"><span>সাধারণ জ্ঞান</span><progress value="16" max="30" aria-label="সাধারণ জ্ঞান: 30টির মধ্যে 16টি">16/30</progress><b>১৬/৩০</b></div>
+        <div class="bar-row" role="listitem"><span>বাংলা লিখিত</span><progress value="2" max="3" aria-label="বাংলা লিখিত: 3টির মধ্যে 2টি">2/3</progress><b>২/৩</b></div>
+        <div class="bar-row" role="listitem"><span>English লিখিত</span><progress value="1" max="3" aria-label="English লিখিত: 3টির মধ্যে 1টি">1/3</progress><b>১/৩</b></div>
+      </div>
+    </div>
+  </section>
 
-            <!-- Download Button -->
-            <div class="mt-8 text-center">
-                <a href="https://drive.google.com/file/d/1rFgWg-QE7aIGuG_hYVFrMeoYcf0JkI_p/view?usp=drive_link" target="_blank" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 px-8 rounded-full transition-colors shadow-sm border border-slate-300">
-                    <i class="fa-solid fa-download mr-2"></i> আউটলাইনটি ডাউনলোড করো
-                </a>
-            </div>
-        </div>
-    </section>
+  <section class="section wrap" aria-labelledby="mentor-h">
+    <div class="mentor">
+      <picture><source srcset="/assets/photo.webp" type="image/webp"><img src="/assets/photo.jpg" alt="তানভীর তারীফ" width="220" height="220" loading="lazy"></picture>
+      <div>
+        <p class="feature__kicker">মেন্টর</p>
+        <h3 id="mentor-h">তানভীর তারীফ</h3>
+        <p class="mentor__role">আইন বিভাগ, ঢাকা বিশ্ববিদ্যালয় (২০২৪-২৫ সেশন)</p>
+        <p>হাফেজ, মাওলানা ও মুফতি; বাংলা, ইংরেজি ও আরবিসহ একাধিক ভাষায় কাজ করেন। Project Consistency-এর দুটি ব্যাচে ২৫০+ শিক্ষার্থীকে ঢাবি খ ইউনিটের লিখিত প্রস্তুতিতে সহায়তা করেছেন। নিজের ভর্তি পরীক্ষার ফল:</p>
+        <div class="ranks"><span>ঢাবি খ ইউনিট ৫১তম</span><span>চবি খ ইউনিট ২২তম</span><span>জবি খ ইউনিট ১৩তম</span><span>বিইউপি FASS ৬৩তম</span><span>বিইউপি FSSS ৮৫তম</span></div>
+        <blockquote>“কমন পড়ায় আমি বিশ্বাস করি না। প্রতিটি টপিকের বেসিক পরিষ্কার করে বুঝে পড়ো, প্রশ্ন বুঝে সমাধান করো।”</blockquote>
+      </div>
+    </div>
+  </section>
 
-    <!-- Weekly Routine PDF Preview -->
-    <section class="max-w-4xl mx-auto pb-16 px-4">
-        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 p-6 md:p-8">
-            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 text-slate-800">
-                <i class="fa-solid fa-calendar-days text-blue-500 mr-2"></i> সাপ্তাহিক রুটিন
-            </h2>
-            <p class="text-center text-slate-600 mb-8 text-sm md:text-base">
-                নিচের পিডিএফ থেকে সাপ্তাহিক প্র্যাক্টিস, ক্লাস ও মডেল টেস্টের রুটিন দেখে নাও।
-            </p>
-            
-            <!-- PDF Viewer Container -->
-            <div class="relative w-full rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-100 h-[400px] md:h-[600px] shadow-inner">
-                <iframe src="https://drive.google.com/file/d/1hXA3AuxBB8ud7gKrBCe1W1foqYgyrMWW/preview" class="w-full h-full" frameborder="0" loading="lazy"></iframe>
-            </div>
+  <!-- শিক্ষার্থীদের কথা: অনুমতিসহ সত্যিকারের মন্তব্য পেলে নিচের অংশটি চালু করুন (মন্তব্যের চিহ্ন তুলে দিন)।
+  <section class="section wrap" aria-labelledby="voice-h">
+    <div class="section__head"><h2 id="voice-h">শিক্ষার্থীদের কথা</h2></div>
+    <div class="features">
+      <article class="feat"><p>“শিক্ষার্থীর মন্তব্য”</p><h3>শিক্ষার্থীর নাম</h3><p class="note">ব্যাচ ও বর্তমান অবস্থান</p></article>
+    </div>
+  </section>
+  -->
 
-            <!-- Download Button -->
-            <div class="mt-8 text-center">
-                <a href="https://drive.google.com/file/d/1hXA3AuxBB8ud7gKrBCe1W1foqYgyrMWW/view?usp=drive_link" target="_blank" class="inline-flex items-center justify-center bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold py-3 px-8 rounded-full transition-colors shadow-sm border border-blue-200">
-                    <i class="fa-solid fa-download mr-2"></i> সাপ্তাহিক রুটিনটি ডাউনলোড করো
-                </a>
-            </div>
-        </div>
-    </section>
+  <section class="section wrap" id="enroll" aria-labelledby="enroll-h">
+    <div class="section__head">
+      <h2 id="enroll-h">ভর্তি প্রক্রিয়া: তিন ধাপ</h2>
+      <p>নতুন ব্যাচ শুরুর তারিখ শিগগিরই জানানো হবে। আগে থেকে যোগাযোগ করলে আসন ও আপডেট নিশ্চিত থাকবে।</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><h3>ব্যাচ বেছে নাও</h3><p>ওপরের তিনটি থেকে তোমার প্রয়োজন অনুযায়ী। দ্বিধা থাকলে মেসেজ করো।</p></li>
+      <li class="step"><h3>মেসেজ করে ফি পাঠাও</h3><p>Telegram বা ফেসবুকে মেসেজ দিলে পেমেন্টের নম্বর ও মাধ্যম (বিকাশ/নগদ) জানিয়ে দেওয়া হবে। সেখানে সেন্ড মানি করো।</p></li>
+      <li class="step"><h3>তথ্য জানাও</h3><p>পেমেন্টের মাধ্যম, ট্রানজেকশন আইডি, নাম, জেলা ও মোবাইল নম্বর পাঠাও। যাচাই শেষে ব্যাচের Classroom আর Telegram গ্রুপে যুক্ত করা হবে।</p></li>
+    </ol>
+    <div class="enroll-cta">
+      <a class="btn btn--primary" href="https://t.me/tanvirtarif1" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>Telegram-এ মেসেজ করো</a>
+      <a class="btn btn--ghost" href="https://www.facebook.com/tanvirtarif.learn" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-fb"/></svg>ফেসবুক পেজে মেসেজ করো</a>
+    </div>
+    <p class="note">ভর্তির আগে ফ্রি কমিউনিটিতে যুক্ত থাকতে পারো: <a class="link" href="https://t.me/proconsistency" rel="noopener">Telegram গ্রুপ</a> · <a class="link" href="https://www.facebook.com/groups/projectconsistency" rel="noopener">ফেসবুক গ্রুপ</a></p>
+  </section>
 
-    <!-- Sample Class Video Section -->
-    <section class="max-w-4xl mx-auto pb-16 px-4">
-        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 p-6 md:p-8">
-            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 text-slate-800">
-                <i class="fa-solid fa-circle-play text-red-600 mr-2"></i> নমুনা ক্লাস দেখুন
-            </h2>
-            <p class="text-center text-slate-600 mb-8 text-sm md:text-base">
-                আমাদের ক্লাসের ধরণ ও পড়ানোর কৌশল সম্পর্কে ধারণা পেতে নিচের নমুনা ক্লাসটি দেখে নাও
-            </p>
-            
-            <!-- Responsive Video Embed Container -->
-            <div class="relative w-full rounded-2xl overflow-hidden border-2 border-slate-200 bg-black aspect-video shadow-lg">
-                <iframe 
-                    class="w-full h-full"
-                    src="https://youtube.com/embed/4-hDRG2uWfs" 
-                    title="নমুনা ক্লাস | Project Consistency" 
-                    frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                    allowfullscreen>
-                </iframe>
-            </div>
-        </div>
-    </section>
+  <section class="section wrap" id="faq" aria-labelledby="faq-h">
+    <div class="section__head"><h2 id="faq-h">প্রায়ই জিজ্ঞেস করা প্রশ্ন</h2></div>
+    <div class="faq">
+      <details><summary>Project Consistency কাদের জন্য?</summary><div><p>যারা ঢাকা বিশ্ববিদ্যালয়ের খ ইউনিটে (কলা, আইন ও সামাজিক বিজ্ঞান) পরীক্ষা দেবে, বিশেষ করে যারা বাংলা ও ইংরেজির লিখিত অংশে দুর্বল বা আত্মবিশ্বাস কম।</p></div></details>
+      <details><summary>ক্লাস কোথায় হয়? অনলাইনে নাকি সরাসরি?</summary><div><p>পুরো প্রোগ্রাম অনলাইনে। লাইভ ক্লাস Google Meet-এ, হোমওয়ার্ক ও টেস্ট Google Classroom-এ, কমিউনিটি Telegram-এ। রেকর্ডেড ক্লাস ও ফিডব্যাক পরে দেখা যায়।</p></div></details>
+      <details><summary>লাইভ ক্লাস মিস করলে কী হবে?</summary><div><p>লাইভ ক্লাসের রেকর্ডিং ব্যাচের Classroom-এ রাখা হয়, তাই পরে দেখে নিতে পারবে। তবে প্রশ্ন করার সুযোগ পেতে লাইভে থাকাই ভালো।</p></div></details>
+      <details><summary>খাতা কীভাবে জমা দেব?</summary><div><p>সাদা কাগজে মার্জিন রেখে স্পষ্ট করে লিখে যে কোনো স্ক্যানার অ্যাপ (CamScanner, Adobe Scan, Microsoft Lens ইত্যাদি) দিয়ে পিডিএফ করে নির্ধারিত জায়গায় জমা দেবে।</p></div></details>
+      <details><summary>খাতা কত দিনের মধ্যে মূল্যায়ন হয়?</summary><div><p>সাধারণত জমা দেওয়ার ৪৮ ঘণ্টার মধ্যে মূল্যায়িত খাতা ফেরত পাবে।</p></div></details>
+      <details><summary>এইচএসসির পড়ার পাশাপাশি কি চালানো সম্ভব?</summary><div><p>হ্যাঁ। প্রতিদিনের টাস্ক এমনভাবে দেওয়া হয় যেন পাঠ্যবই পড়ার সাথে মিলে যায়; বাংলা ও ইংরেজি পাঠ্যবইয়ের অংশ দুই পরীক্ষাতেই কাজে লাগে।</p></div></details>
+      <details><summary>কোন কোন বই আর খাতা লাগবে?</summary><div><p>বাংলা সাহিত্যপাঠ ও সহপাঠ, ৯-১০ শ্রেণির বাংলা ব্যাকরণ, English for Today, একটি ভালো English Grammar বই ও একটি সাধারণ জ্ঞানের বই। খাতা: মডেল টেস্টের উত্তরের জন্য একটি, প্রতিদিনের হোমওয়ার্কের জন্য একটি, আর ভোকাবুলারি, বাংলা মুখস্থ ও English মুখস্থ অংশের জন্য আলাদা খাতা।</p></div></details>
+      <details><summary>শুধু মডেল টেস্ট দিতে চাইলে?</summary><div><p>TestMission-এ আলাদাভাবে টপিকভিত্তিক মডেল টেস্ট দেওয়া যায়, ফি ৳২৫০।</p></div></details>
+      <details><summary>চান্স পাওয়ার নিশ্চয়তা আছে?</summary><div><p>কোনো সৎ কোর্সই চান্সের নিশ্চয়তা দিতে পারে না। আমরা নিশ্চিত করি নিয়মিত অনুশীলন, প্রতিটি খাতার মূল্যায়ন আর পরীক্ষার পরিবেশে বারবার নিজেকে যাচাইয়ের সুযোগ। বাকিটা তোমার ধারাবাহিক পরিশ্রম।</p></div></details>
+      <details><summary>ফি কিস্তিতে দেওয়া যায়?</summary><div><p>কিস্তির সুযোগ ব্যাচভেদে আলাদা হতে পারে। ভর্তির আগে ইনবক্সে জানতে চাইলে তোমার জন্য কোনটা সম্ভব জানিয়ে দেওয়া হবে।</p></div></details>
+      <details><summary>ভর্তির পর টাকা ফেরত পাওয়া যায়?</summary><div><p>ক্লাস শুরুর আগে ভর্তি বাতিল করতে চাইলে ইনবক্সে জানাও। ক্লাস ও ম্যাটেরিয়াল দেওয়া শুরু হলে ফি সাধারণত ফেরতযোগ্য নয়।</p></div></details>
+    </div>
+  </section>
 
-    <!-- Linktree Style Links Hub -->
-    <section class="py-16 px-4 bg-slate-900 text-white rounded-t-[3rem]">
-        <div class="max-w-md mx-auto text-center">
-            <div class="w-20 h-20 bg-white rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
-                <i class="fa-solid fa-book-open-reader text-3xl text-blue-600"></i>
-            </div>
-            <h2 class="text-2xl font-bold mb-2">Connect with Me</h2>
-            <p class="text-slate-400 text-sm mb-8">নিচের লিংকগুলো থেকে যুক্ত হও</p>
-            
-            <div class="flex flex-col gap-4">
-                <a href="https://www.facebook.com/tanvirtarif.learn" class="link-btn flex items-center p-4 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10">
-                    <i class="fa-brands fa-facebook text-blue-500 text-2xl w-10"></i>
-                    <span class="font-semibold text-lg flex-1 text-left ml-2">Facebook পেইজ</span>
-                    <i class="fa-solid fa-ellipsis text-slate-400"></i>
-                </a>
-                 <a href="https://www.youtube.com/@withTanvirTarif" class="link-btn flex items-center p-4 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10">
-                    <i class="fa-brands fa-youtube text-red-500 text-2xl w-10"></i>
-                    <span class="font-semibold text-lg flex-1 text-left ml-2">Youtube চ্যানেল</span>
-                    <i class="fa-solid fa-ellipsis text-slate-400"></i>
-                </a>
-                <a href="https://www.facebook.com/groups/projectconsistency" class="link-btn flex items-center p-4 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10">
-                    <i class="fa-solid fa-users text-blue-400 text-2xl w-10"></i>
-                    <span class="font-semibold text-lg flex-1 text-left ml-2">Facebook গ্রুপ</span>
-                    <i class="fa-solid fa-ellipsis text-slate-400"></i>
-                </a>
-                <a href="https://t.me/proconsistency" class="link-btn flex items-center p-4 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10">
-                    <i class="fa-brands fa-telegram text-blue-300 text-2xl w-10"></i>
-                    <span class="font-semibold text-lg flex-1 text-left ml-2">Telegram গ্রুপ</span>
-                    <i class="fa-solid fa-ellipsis text-slate-400"></i>
-                </a>
-                
-                <a href="#" class="link-btn flex items-center p-4 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10">
-                    <i class="fa-brands fa-whatsapp text-green-500 text-2xl w-10"></i>
-                    <span class="font-semibold text-lg flex-1 text-left ml-2">WhatsApp চ্যানেল</span>
-                    <i class="fa-solid fa-ellipsis text-slate-400"></i>
-                </a>
-            </div>
-        </div>
-        <footer class="text-center mt-16 text-slate-500 text-sm">
-            <p>&copy; 2026 Project Consistency by TanvirTarif. All rights reserved.</p>
-        </footer>
-    </section>
+  <section class="wrap">
+    <div class="final">
+      <h2>প্রস্তুতি শুরু হোক আজ থেকেই, ধীরে কিন্তু ধারাবাহিকভাবে</h2>
+      <p>পরীক্ষার হলে যে খাতা লিখবে, সেটা তৈরি হয় আজকের প্রতিটি লেখায়।</p>
+      <div class="enroll-cta">
+        <a class="btn btn--light" href="#enroll">ভর্তি হতে চাই</a>
+        <a class="btn btn--line" href="https://t.me/tanvirtarif1" rel="noopener">প্রশ্ন থাকলে মেসেজ করো</a>
+      </div>
+    </div>
+  </section>
 
-    <!-- JavaScript For Interactivity -->
-    <script>
-        // Modal Toggle Function
-        function toggleModal() {
-            const modal = document.getElementById('detailsModal');
-            if (modal.classList.contains('hidden')) {
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
-            }
-        }
-
-        document.getElementById('detailsModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                toggleModal();
-            }
-        });
-
-        // Number Converter (English to Bengali)
-        const engToBn = { '0':'০', '1':'১', '2':'২', '3':'৩', '4':'৪', '5':'৫', '6':'৬', '7':'৭', '8':'৮', '9':'৯' };
-        function convertToBanglaNumber(num) {
-            return num.toString().replace(/[0-9]/g, x => engToBn[x]);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            
-            // ==========================================
-            // ১. পপ-আপ নোটিফিকেশন লজিক
-            // ==========================================
-            const toast = document.getElementById('toast');
-            const toastTitle = document.getElementById('toast-title');
-            const toastMsg = document.getElementById('toast-msg');
-
-            function triggerToast(titleText, msgText, colorClass = "bg-green-500", borderClass = "border-green-700") {
-                toastTitle.innerText = titleText;
-                toastMsg.innerText = msgText;
-                
-                // Reset colors
-                toast.className = `fixed top-5 right-5 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-2xl transition-all duration-500 transform translate-y-0 border-l-4 border-green-700`;
-                toast.classList.replace("bg-green-500", colorClass);
-                toast.classList.replace("border-green-700", borderClass);
-                
-                toast.classList.remove('hidden');
-
-                setTimeout(() => {
-                    toast.classList.add('hidden');
-                }, 4000);
-            }
-
-            // প্রথম নোটিফিকেশন: ৫ সেকেন্ড পর (নতুন ভর্তি)
-            setTimeout(() => {
-                triggerToast("নতুন ভর্তি সম্পন্ন!", "এইমাত্র একজন সেলফ-স্টাডি প্যাকেজে যুক্ত হয়েছে।");
-            }, 5000);
-
-            // দ্বিতীয় নোটিফিকেশন: ১৫ সেকেন্ড পর (ছাড় শেষ ওয়ার্নিং)
-            setTimeout(() => {
-                triggerToast("অ্যালার্ট!", "৫০% বিশাল ডিসকাউন্ট শীঘ্রই শেষ হতে চলেছে!", "bg-red-500", "border-red-700");
-            }, 15000);
-
-            // লুপ নোটিফিকেশন: প্রতি ৩৫ সেকেন্ড পর পর
-            setInterval(() => {
-                triggerToast("নতুন ভর্তি সম্পন্ন!", "আরেকজন শিক্ষার্থী এইমাত্র প্যাকেজে যুক্ত হয়েছে।");
-            }, 35000);
-
-
-            // ==========================================
-            // ২. কাউন্টডাউন টাইমার (৪দিন ১২ ঘণ্টা ২০ মিনিট ১৩ সেকেন্ড)
-            // ==========================================
-            let timeToAdd = (4 * 24 * 60 * 60 * 1000) + (12 * 60 * 60 * 1000) + (20 * 60 * 1000) + (13 * 1000);
-            let endTime = new Date().getTime() + timeToAdd;
-
-            let countdownTimer = setInterval(() => {
-                let now = new Date().getTime();
-                let distance = endTime - now;
-
-                if (distance < 0) {
-                    clearInterval(countdownTimer);
-                    return;
-                }
-
-                let days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                days = String(days).padStart(2, '0');
-                hours = String(hours).padStart(2, '0');
-                minutes = String(minutes).padStart(2, '0');
-                seconds = String(seconds).padStart(2, '0');
-
-                document.getElementById('cd-days').innerText = convertToBanglaNumber(days);
-                document.getElementById('cd-hours').innerText = convertToBanglaNumber(hours);
-                document.getElementById('cd-minutes').innerText = convertToBanglaNumber(minutes);
-                document.getElementById('cd-seconds').innerText = convertToBanglaNumber(seconds);
-            }, 1000);
-        });
-    </script>
+</main>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">TT</span><span class="brand__name">তানভীর আহমাদ তারীফ</span></a>
+    <nav class="foot__nav" aria-label="ফুটার মেনু">
+      <a href="/projectconsistency/">Project Consistency</a>
+      <a href="https://testmission.tanvirtarif.com/">TestMission</a>
+      <a href="/shop/">শপ</a>
+      <a href="/blog/">লেখা</a>
+      <a href="/#about">আমার সম্পর্কে</a>
+      <a href="/#contact">যোগাযোগ</a>
+    </nav>
+    <ul class="socials socials--sm" aria-label="সোশ্যাল লিংক">
+      <li><a href="https://www.youtube.com/@withTanvirTarif" rel="noopener" aria-label="YouTube"><svg class="ico" aria-hidden="true"><use href="#i-yt"/></svg></a></li>
+      <li><a href="https://www.facebook.com/tanvirtarif.learn" rel="noopener" aria-label="Facebook"><svg class="ico" aria-hidden="true"><use href="#i-fb"/></svg></a></li>
+      <li><a href="https://t.me/tanvirtarif1" rel="noopener" aria-label="Telegram"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg></a></li>
+      <li><a href="mailto:withtanvirtarif@gmail.com" aria-label="Email"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></a></li>
+    </ul>
+    <p class="foot__copy">© <span data-year="bn">২০২৬</span> তানভীর আহমাদ তারীফ। ঢাকা, বাংলাদেশ।</p>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
