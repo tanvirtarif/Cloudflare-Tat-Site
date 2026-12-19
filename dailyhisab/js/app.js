@@ -425,7 +425,7 @@
         var c = catById(g.id) || { icon: '?', name: t('unknown'), color: '#8a8172' };
         var key = type + g.id, open = S.open[key];
         html += '<div class="cat-row' + (open ? ' open' : '') + '" data-key="' + esc(key) + '"><span class="chev">›</span><span class="ic">' + esc(c.icon) + '</span>' +
-          '<span class="nm" style="color:' + esc(c.color) + '">' + esc(c.name) + ' <span class="badge">' + g.items.length + '</span></span>' +
+          '<span class="nm"><i class="dot" style="--c:' + esc(c.color) + '"></i>' + esc(c.name) + ' <span class="badge">' + g.items.length + '</span></span>' +
           '<span class="' + (type === 'income' ? 'amt-inc' : 'amt-exp') + '">' + esc(money(g.total)) + '</span></div>';
         if (open) g.items.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (e) { html += entryRow(e); });
       });
