@@ -6,6 +6,8 @@ wrangler.toml
 .gitignore
 .dev.vars*
 node_modules
+.git
+.github
 *.gs
 *.md
 dailyhisab/android/
