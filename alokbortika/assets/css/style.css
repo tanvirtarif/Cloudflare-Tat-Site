@@ -2,6 +2,20 @@
  * EduSheet — ডিজাইন
  * রং বদলাতে CSS ছুঁতে হবে না: CMS → সেটিংস → ডিজাইন থেকে বদলান।
  * ===================================================================== */
+/* ---------------------------------------------------------------------
+ * ফন্ট: বিসিসি পূর্ণ (BCC Purno) — বাংলাদেশ কম্পিউটার কাউন্সিল, আইসিটি বিভাগ।
+ * ফাইলগুলো এই সাইটেই রাখা (assets/fonts), বাইরে থেকে কিছু লোড হয় না।
+ * Semibold (600) পাতায় Bold, Medium (500) পাতায় Regular দেখাবে।
+ * --------------------------------------------------------------------- */
+@font-face { font-family: "BCC Purno"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/BCCPurno-Regular.woff2") format("woff2"), url("../fonts/BCCPurno-Regular.woff") format("woff"); }
+@font-face { font-family: "BCC Purno"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("../fonts/BCCPurno-Italic.woff2") format("woff2"), url("../fonts/BCCPurno-Italic.woff") format("woff"); }
+@font-face { font-family: "BCC Purno"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/BCCPurno-Bold.woff2") format("woff2"), url("../fonts/BCCPurno-Bold.woff") format("woff"); }
+@font-face { font-family: "BCC Purno"; font-style: italic; font-weight: 700; font-display: swap;
+  src: url("../fonts/BCCPurno-BoldItalic.woff2") format("woff2"), url("../fonts/BCCPurno-BoldItalic.woff") format("woff"); }
+
 :root {
   --primary: #0f6b5c;
   --primary-rgb: 15, 107, 92;
@@ -29,7 +43,7 @@
   --radius-sm: 9px;
   --shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 4px 16px rgba(16, 24, 20, .05);
   --shadow-lg: 0 10px 40px rgba(16, 24, 20, .16);
-  --font: "Hind Siliguri", "Noto Sans Bengali", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "BCC Purno", "Noto Sans Bengali", "Nirmala UI", "Vrinda", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --container: 1180px;
   --header-h: 72px;
 }
@@ -789,11 +803,11 @@ code.wrap { white-space: normal; word-break: break-word; background: var(--surfa
 
 /* =====================================================================
  * ডিজাইন স্তর ২ — "কালির নীল ও প্রদীপের আলো"
- * শিরোনামে সেরিফ বাংলা (ছাপা সনদপত্রের মতো), হোমপেইজের শুরুতে গাঢ় রঙের অংশ।
+ * শিরোনামেও মূল ফন্ট (বিসিসি পূর্ণ), হোমপেইজের শুরুতে গাঢ় রঙের অংশ।
  * রং সবসময় CMS → সেটিংস থেকে আসে, তাই অন্য প্রতিষ্ঠানেও একইভাবে মানায়।
  * ===================================================================== */
 :root {
-  --font-head: "Noto Serif Bengali", "Hind Siliguri", Georgia, serif;
+  --font-head: var(--font);
   --bg: #f5f6fa; --surface-2: #f0f2f7; --border: #e1e4ee; --border-2: #cfd4e3;
   --text: #161b2e; --text-2: #454c66; --muted: #6f768e;
 }
